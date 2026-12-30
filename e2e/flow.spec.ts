@@ -211,11 +211,16 @@ test("onboarding, the day log, cooking from a suggestion, shopping into the kitc
   // Isi dapur: two quick taps both stick.
   await page.goto("/dapur");
   const grid = page.getByRole("region", { name: "Tandai bahan yang ada" });
+  const showAll = grid.getByRole("button", { name: /^Tampilkan semua/ });
+  await showAll.click();
+  // Focus goes to the first tile that was hidden (the 13th), not past all the new ones.
+  await expect(grid.getByRole("listitem").nth(12).getByRole("button")).toBeFocused();
   await grid.getByRole("button", { name: "Kangkung" }).click();
   await grid.getByRole("button", { name: "Tauge" }).click();
   await expect(grid.getByRole("button", { name: "Tauge" })).toHaveAttribute("aria-pressed", "true");
   await page.waitForTimeout(1000);
   await page.reload();
+  await showAll.click();
   await expect(grid.getByRole("button", { name: "Kangkung" })).toHaveAttribute("aria-pressed", "true");
   await expect(grid.getByRole("button", { name: "Tauge" })).toHaveAttribute("aria-pressed", "true");
 
@@ -363,6 +368,7 @@ test("onboarding, the day log, cooking from a suggestion, shopping into the kitc
   await expect(page.getByRole("heading", { name: "Ada di dapur (0)" })).toBeVisible();
   await expect(clear).toHaveCount(0);
 
+  await showAll.click();
   // Without a photo an ingredient shows its line icon (the name stays the button's label).
   await expect(page.getByRole("button", { name: "Tahu putih" }).locator("svg").first()).toBeVisible();
 });

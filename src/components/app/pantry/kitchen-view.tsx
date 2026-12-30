@@ -23,10 +23,10 @@ import { PantryGrid, type PantryIngredient } from "./pantry-grid";
 
 function checkedAgo(days: number): string {
   return days <= 0
-    ? "dicek hari ini"
+    ? "Dicek hari ini"
     : days === 1
-      ? "dicek kemarin"
-      : `dicek ${days} hari lalu`;
+      ? "Dicek kemarin"
+      : `Dicek ${days} hari lalu`;
 }
 
 /**
@@ -80,13 +80,19 @@ export function KitchenView({
           >
             {/* One warm sheet straight on the sky (no card-in-a-card): still clearly a question. */}
             <div className="space-y-3 p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
                 <h2
                   id="cek"
                   className="flex items-center gap-2 font-heading text-title-sm text-warning-ink"
                 >
                   <IconWarning size={20} /> Masih ada? ({stale.length})
                 </h2>
+                <p className="mt-1 text-sm text-warning-ink">
+                  Sudah lama tidak dicek. Saran masakan tetap memakainya sampai
+                  ditandai habis.
+                </p>
+              </div>
+              {stale.length > 1 && (
                 <Button
                   variant="secondary"
                   size="sm"
@@ -100,11 +106,7 @@ export function KitchenView({
                 >
                   Semua masih ada
                 </Button>
-              </div>
-              <p className="text-sm text-warning-ink">
-                Sudah lama tidak dicek. Saran masakan tetap memakainya sampai
-                ditandai habis.
-              </p>
+              )}
               <ul className="space-y-1.5">
                 {stale.map((i) => (
                   <li
@@ -150,32 +152,21 @@ export function KitchenView({
           aria-labelledby="ada"
           className="rounded-lg p-2 surface-glass"
         >
-          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-2 pt-1">
-            <h2 id="ada" className="py-1 font-heading text-title-md font-semibold">
-              Ada di dapur ({items.length})
-            </h2>
-            {items.length > 0 && (
-              <Button
-                variant="ghost"
-                size="sm"
-                icon={<IconClose size={16} />}
-                disabled={pending}
-                onClick={clearAll}
-              >
-                Kosongkan dapur
-              </Button>
-            )}
-          </div>
-          <p className="px-2 pb-2 text-sm text-ink-muted">
-            Tandai “Beku” untuk yang disimpan di freezer: baru ditanya lagi
-            setelah 30 hari.
-          </p>
+          <h2 id="ada" className="px-2 pt-2 font-heading text-title-md font-semibold">
+            Ada di dapur ({items.length})
+          </h2>
+          {items.length > 0 && (
+            <p className="px-2 pt-1 pb-1 text-sm text-ink-muted">
+              Tandai “Beku” untuk isi freezer: baru ditanya lagi setelah 30
+              hari.
+            </p>
+          )}
           {items.length === 0 ? (
             <p className="px-2 pb-2 text-ink-muted">
-              Belum ada yang dicatat. Ketuk bahan di samping.
+              Belum ada yang dicatat. Pilih di “Tandai bahan yang ada”.
             </p>
           ) : (
-            <ul className="space-y-1.5">
+            <ul className="divide-y divide-line px-2">
               {items.map((i) => (
                 <KitchenRow
                   key={`${i.ingredientId}.${i.quantity}`}
@@ -185,6 +176,19 @@ export function KitchenView({
                 />
               ))}
             </ul>
+          )}
+          {items.length > 0 && (
+            <div className="border-t border-line px-2 pt-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                icon={<IconClose size={16} />}
+                disabled={pending}
+                onClick={clearAll}
+              >
+                Kosongkan dapur
+              </Button>
+            </div>
           )}
         </section>
       </div>
@@ -199,14 +203,14 @@ export function KitchenView({
         <PantryGrid
           ingredients={ingredients}
           selected={selected}
-          stale={stale.map((i) => i.ingredientId)}
+          firstShown={12}
           onChange={(ids) =>
             run(() => {
               setSelected(ids);
               return savePantrySelectionAction(ids);
             })
           }
-          hint="Ketuk untuk menambah atau menghapus. Bumbu dasar seperti garam dan minyak dianggap selalu ada."
+          hint="Bumbu dasar seperti garam dan minyak dianggap selalu ada."
         />
       </section>
     </div>
@@ -222,6 +226,8 @@ function KitchenRow({
   pending: boolean;
   run: (fn: () => Promise<ActionResult>) => void;
 }) {
+  // The tapped row fades at once, so it is clear which one is leaving; it comes back if saving fails.
+  const [leaving, setLeaving] = useOptimistic(false);
   const [qty, setQty] = useState(
     item.quantity == null ? "" : String(Math.round(item.quantity)),
   );
@@ -237,18 +243,21 @@ function KitchenRow({
     );
   };
   return (
-    <li className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 rounded-[1.25rem] bg-surface-muted/50 px-2.5 py-2">
+    <li
+      className={`flex flex-wrap items-center gap-x-2.5 gap-y-1.5 py-2.5 transition-opacity duration-(--duration-fast) ease-(--ease-standard) ${leaving ? "opacity-40" : ""}`}
+    >
       <IngredientThumb slug={item.slug} icon={item.icon} category={item.category} size="row" />
       <span className="min-w-32 flex-1">
         <span className="block font-bold">{item.name}</span>
         <span className="block text-sm text-ink-muted">
-          {item.quantity == null
-            ? "Ada"
-            : formatQuantity(item.quantity, item.baseUnit, {
-                unit: item.altUnit,
-                size: item.altUnitSize,
-              })}{" "}
-          · {checkedAgo(item.daysSinceCheck)}
+          {item.quantity != null &&
+            `${formatQuantity(item.quantity, item.baseUnit, {
+              unit: item.altUnit,
+              size: item.altUnitSize,
+            })}, `}
+          {item.quantity != null
+            ? checkedAgo(item.daysSinceCheck).toLowerCase()
+            : checkedAgo(item.daysSinceCheck)}
         </span>
       </span>
       <span className="ml-auto flex items-center gap-2">
@@ -285,7 +294,12 @@ function KitchenRow({
           size="sm"
           variant="ghost"
           disabled={pending}
-          onClick={() => run(() => setPantryAction(item.ingredientId, false))}
+          onClick={() =>
+            run(() => {
+              setLeaving(true);
+              return setPantryAction(item.ingredientId, false);
+            })
+          }
           aria-label={`${item.name} habis`}
         >
           Habis

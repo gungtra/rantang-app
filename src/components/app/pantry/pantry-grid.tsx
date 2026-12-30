@@ -1,9 +1,11 @@
 "use client";
 
 import { IngredientThumb } from "@/components/app/common/ingredient-thumb";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { Ingredient } from "@/db/schema";
 import { Pop } from "@/components/motion/pop";
+import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { SearchField } from "@/components/ui/fields";
 import { IconCategory, IconCheck } from "@/components/ui/icons";
@@ -28,6 +30,7 @@ export function PantryGrid({
   onChange,
   stale = [],
   hint = "Ketuk bahan yang ada di dapur sekarang.",
+  firstShown,
 }: {
   ingredients: PantryIngredient[];
   selected: number[];
@@ -35,11 +38,25 @@ export function PantryGrid({
   /** Selected items not confirmed for a while: marked "masih ada?". */
   stale?: number[];
   hint?: string;
+  /** Show only this many tiles until the user asks for all, searches or picks a category. */
+  firstShown?: number;
 }) {
   const [tab, setTab] = useState<(typeof TABS)[number]>("semua");
   const [q, setQ] = useState("");
+  const [showAll, setShowAll] = useState(false);
+  const listRef = useRef<HTMLUListElement>(null);
   const query = q.trim().toLowerCase();
-  const shown = ingredients.filter((i) => (tab === "semua" || i.category === tab) && (!query || i.name.toLowerCase().includes(query)));
+  const matching = ingredients.filter((i) => (tab === "semua" || i.category === tab) && (!query || i.name.toLowerCase().includes(query)));
+
+  const canShorten = firstShown != null && tab === "semua" && !query && matching.length > firstShown;
+  const shown = canShorten && !showAll ? matching.slice(0, firstShown) : matching;
+
+  const toggleAll = () => {
+    const next = !showAll;
+    flushSync(() => setShowAll(next));
+    // The new tiles come before the button: go to the first one, so keyboard and screen reader users do not miss them.
+    if (next && firstShown != null) listRef.current?.children[firstShown]?.querySelector("button")?.focus();
+  };
 
   return (
     <div className="@container space-y-3">
@@ -52,7 +69,7 @@ export function PantryGrid({
         ))}
       </div>
       <SearchField label="Cari bahan" hideLabel value={q} onChange={(e) => setQ(e.target.value)} onClear={() => setQ("")} placeholder="Cari bahan…" />
-      <ul className="grid grid-cols-3 gap-2 @md:grid-cols-4 @xl:grid-cols-5 @3xl:grid-cols-6">
+      <ul ref={listRef} className="grid grid-cols-3 gap-2 @md:grid-cols-4 @xl:grid-cols-5 @3xl:grid-cols-6">
         {shown.map((i) => {
           const on = selected.includes(i.id);
           return (
@@ -83,6 +100,11 @@ export function PantryGrid({
           );
         })}
       </ul>
+      {canShorten && (
+        <Button variant="secondary" size="sm" onClick={toggleAll}>
+          {showAll ? "Tampilkan lebih sedikit" : `Tampilkan semua (${matching.length})`}
+        </Button>
+      )}
       {shown.length === 0 && <p className="text-ink-muted">Tidak ada bahan dengan nama itu.</p>}
       <p className="text-sm text-ink-muted tabular-nums" aria-live="polite">
         {selected.length} bahan ditandai ada
