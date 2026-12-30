@@ -1,0 +1,38 @@
+/*
+ * Rantang Illustrations & Ornaments Styles
+ *
+ * Imported by src/styles/rantang.css. Keeps inline SVG artwork crisp,
+ * aligned, and gentle under interactive hover while honouring
+ * prefers-reduced-motion: reduce.
+ */
+
+@layer components {
+  .rantang-dish-art,
+  .rantang-empty-art,
+  .rantang-ornament {
+    display: inline-block;
+    flex-shrink: 0;
+    vertical-align: middle;
+  }
+
+  .rantang-dish-art {
+    transition: transform var(--duration-base) var(--ease-out-warm);
+  }
+
+  :where(a, button, [data-interactive="true"]):hover .rantang-dish-art {
+    transform: scale(1.03);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rantang-dish-art,
+  .rantang-empty-art,
+  .rantang-ornament {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  :where(a, button, [data-interactive="true"]):hover .rantang-dish-art {
+    transform: none !important;
+  }
+}

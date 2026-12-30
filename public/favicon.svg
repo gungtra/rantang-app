@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="none">
+  <title>Rantang</title>
+  <!-- Warm kitchen-linen tile so the mark stays crisp on both light and dark browser tabs -->
+  <rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="#FBF7F0" stroke="#E3D5C5" stroke-width="1" />
+
+  <!-- Outer handle frame -->
+  <path
+    d="M8.5 26H7.6C6.9 26 6.4 25.5 6.4 24.8V10.4C6.4 6.3 10.4 4.2 16 4.2C21.6 4.2 25.6 6.3 25.6 10.4V24.8C25.6 25.5 25.1 26 24.4 26H23.5"
+    stroke="#261B14"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Brass top handle grip -->
+  <path d="M12.5 4.2H19.5" stroke="#D99216" stroke-width="2.8" stroke-linecap="round" />
+
+  <!-- Tier 3: Terracotta base (Lauk) -->
+  <path
+    d="M8.8 22H23.2V25.2C23.2 26.6 22.05 27.7 20.6 27.7H11.4C9.95 27.7 8.8 26.6 8.8 25.2V22Z"
+    fill="#C7512A"
+    stroke="#261B14"
+    stroke-width="1.6"
+    stroke-linejoin="round"
+  />
+
+  <!-- Tier 2: Vintage cream (Nasi) with subtle terracotta diamond -->
+  <rect x="8.8" y="17" width="14.4" height="5" fill="#F5E5C8" stroke="#261B14" stroke-width="1.6" stroke-linejoin="round" />
+  <path d="M16 18.2L17.35 19.5L16 20.8L14.65 19.5Z" fill="#B8441F" />
+
+  <!-- Tier 1: Pandan green (Sayur) -->
+  <rect x="8.8" y="12" width="14.4" height="5" fill="#2E7D50" stroke="#261B14" stroke-width="1.6" stroke-linejoin="round" />
+
+  <!-- Domed terracotta lid -->
+  <path
+    d="M8.2 12C8.2 9.15 10.8 7.9 16 7.9C21.2 7.9 23.8 9.15 23.8 12Z"
+    fill="#B8441F"
+    stroke="#261B14"
+    stroke-width="1.6"
+    stroke-linejoin="round"
+  />
+
+  <!-- Brass side clasps -->
+  <rect x="5" y="10.7" width="2.8" height="2.7" rx="0.9" fill="#D99216" stroke="#261B14" stroke-width="1.1" />
+  <rect x="24.2" y="10.7" width="2.8" height="2.7" rx="0.9" fill="#D99216" stroke="#261B14" stroke-width="1.1" />
+</svg>

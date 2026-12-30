@@ -1,0 +1,1 @@
+ALTER TABLE `pantry_item` ADD `frozen` integer DEFAULT false NOT NULL;

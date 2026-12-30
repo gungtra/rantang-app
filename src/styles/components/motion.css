@@ -1,0 +1,47 @@
+/*
+ * Motion & RantangLoader component styles.
+ *
+ * Reuses keyframes and animation utilities from src/styles/motion.css without
+ * duplicating any @keyframes declarations. Imported into src/styles/rantang.css.
+ */
+
+@layer components {
+  /* Ensure CSS transforms on SVG sub-groups pivot around their own bounding box. */
+  .rantang-svg-part {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  /* Stagger ambient steam wisps on the completed step-5 RantangLoader. */
+  .rantang-steam-wisp-1 {
+    animation-delay: 0ms;
+  }
+
+  .rantang-steam-wisp-2 {
+    animation-delay: 550ms;
+  }
+
+  .rantang-steam-wisp-3 {
+    animation-delay: 1100ms;
+  }
+
+  /* Static steam fallback when prefers-reduced-motion: reduce is active. */
+  .rantang-steam-static {
+    opacity: 0.72;
+  }
+
+  /* Default rounded corners for the dish-swap highlight wash; overridable by Tailwind utilities. */
+  .rantang-swap-flash {
+    border-radius: var(--radius-md);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rantang-steam-wisp-1,
+  .rantang-steam-wisp-2,
+  .rantang-steam-wisp-3 {
+    animation: none !important;
+    opacity: 0.72;
+    transform: none !important;
+  }
+}

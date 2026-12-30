@@ -1,0 +1,329 @@
+/*
+ * Display, Feedback, and Navigation Component Styles
+ *
+ * Imported by src/styles/rantang.css.
+ * Reuses keyframes declared in src/styles/motion.css (never duplicates them)
+ * and references semantic tokens exclusively.
+ */
+
+@keyframes rantang-timer-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@layer components {
+  /* Interactive card tactile lift */
+  .rantang-card-interactive {
+    transition:
+      border-color var(--duration-fast) var(--ease-standard),
+      box-shadow var(--duration-fast) var(--ease-standard),
+      background-color var(--duration-fast) var(--ease-standard),
+      transform var(--duration-fast) var(--ease-out-warm);
+  }
+
+  .rantang-card-interactive:hover {
+    transform: translateY(-1px);
+  }
+
+  .rantang-card-interactive:active {
+    transform: translateY(0);
+  }
+
+  /* ProgressBar fill transition */
+  .rantang-progress-fill {
+    transition:
+      width var(--duration-base) var(--ease-standard),
+      background-color var(--duration-base) var(--ease-standard);
+  }
+
+  /* TimerDisplay SVG arc & active pulse dot */
+  .rantang-timer-ring-progress {
+    transition:
+      stroke-dashoffset var(--duration-base) var(--ease-standard),
+      stroke var(--duration-base) var(--ease-standard);
+  }
+
+  .rantang-timer-dot-running {
+    animation: rantang-timer-pulse 1600ms ease-in-out infinite;
+  }
+
+  /* Mobile bottom navigation safe-area clearance */
+  .rantang-nav-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  /*
+   * Recipe media stages for appetising dish photography with warm ceramic halo
+   * fallback when a recipe displays an inline <DishIllustration />.
+   */
+  .media-recipe-card,
+  .media-recipe-hero,
+  .media-recipe-thumb {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background-color: var(--color-media-backdrop);
+    background-image: radial-gradient(
+      circle at 50% 45%,
+      var(--color-surface) 0%,
+      var(--color-media-backdrop) 78%
+    );
+  }
+
+  .media-recipe-card {
+    width: 100%;
+    aspect-ratio: var(--media-card-aspect);
+    min-height: var(--media-card-min-h);
+    border-radius: var(--radius-md);
+  }
+
+  .media-recipe-hero {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    min-height: var(--media-hero-min-h);
+    max-height: var(--media-hero-max-h);
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--color-line);
+  }
+
+  @media (min-width: 768px) {
+    .media-recipe-hero {
+      aspect-ratio: var(--media-hero-aspect);
+    }
+  }
+
+  .media-recipe-thumb {
+    width: var(--media-thumb-size);
+    height: var(--media-thumb-size);
+    aspect-ratio: 1 / 1;
+    flex-shrink: 0;
+    /* Meja Keluarga: a round plate with a paper rim. */
+    border-radius: 9999px;
+    border: 3px solid var(--color-surface);
+    box-shadow: 0 4px 12px -3px rgb(58 36 20 / 0.22);
+  }
+
+  .media-recipe-card > img,
+  .media-recipe-card > picture > img,
+  .media-recipe-hero > img,
+  .media-recipe-hero > picture > img,
+  .media-recipe-thumb > img,
+  .media-recipe-thumb > picture > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 45%;
+  }
+
+  /* Soft bottom gradient scrim behind overlaid corner credit badges on bright photos. */
+  .media-recipe-card[data-has-badge="true"]::after,
+  .media-recipe-hero[data-has-badge="true"]::after,
+  .media-recipe-thumb[data-has-badge="true"]::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: min(4.5rem, 65%);
+    pointer-events: none;
+    z-index: 1;
+    background: linear-gradient(
+      to top,
+      rgb(38 27 20 / 0.56) 0%,
+      rgb(38 27 20 / 0.22) 55%,
+      rgb(38 27 20 / 0) 100%
+    );
+  }
+
+  .media-recipe-card > img,
+  .media-recipe-card > picture > img {
+    transition: transform var(--duration-base) var(--ease-out-warm);
+  }
+
+  :where(a, button, .rantang-card-interactive):hover .media-recipe-card > img,
+  :where(a, button, .rantang-card-interactive):hover .media-recipe-card > picture > img {
+    transform: scale(1.03);
+  }
+
+  .media-recipe-card > .rantang-dish-art,
+  .media-recipe-hero > .rantang-dish-art,
+  .media-recipe-thumb > .rantang-dish-art {
+    max-width: 100%;
+    max-height: 100%;
+    flex-shrink: 0;
+  }
+
+  /* Figure wrapper and caption for RecipeMedia creditPlacement="caption" and captionAction. */
+  .media-recipe-figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  .media-recipe-caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.375rem 0.75rem;
+    padding-inline: 0.25rem;
+    color: var(--color-ink-subtle);
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+
+  .media-recipe-caption-text {
+    min-width: 0;
+  }
+
+  .media-recipe-caption-action {
+    display: inline-flex;
+    align-items: center;
+    margin-inline-start: auto;
+    flex-shrink: 0;
+  }
+
+  .media-credit-caption-link {
+    display: inline-block;
+    border-radius: var(--radius-xs);
+    color: var(--color-ink-muted);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    text-decoration-thickness: 1px;
+    transition: color var(--duration-fast) var(--ease-standard);
+  }
+
+  .media-credit-caption-link:hover {
+    color: var(--color-accent-ink);
+  }
+
+  /* High-contrast scrim caption badge for overlaid photo attribution ("Foto: <author>, <licence>"). */
+  .media-credit-badge {
+    display: inline-flex;
+    align-items: center;
+    max-width: calc(100% - 1rem);
+    padding: 0.25rem 0.625rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-media-scrim);
+    color: var(--color-ink-inverse);
+    font-size: 0.75rem;
+    line-height: 1.35;
+    font-weight: 500;
+    box-shadow: 0 1px 3px rgb(38 27 20 / 0.28);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .media-credit-badge {
+      background-color: var(--color-ink);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  /* Corner inset leaves room inside overflow:hidden frames for the dual-contrast focus halo. */
+  .media-credit-badge-corner {
+    position: absolute;
+    right: 0.625rem;
+    bottom: 0.625rem;
+    z-index: 2;
+    max-width: calc(100% - 1.25rem);
+  }
+
+  .media-credit-badge-link {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    text-decoration-color: rgb(255 253 249 / 0.8);
+    transition:
+      background-color var(--duration-fast) var(--ease-standard),
+      text-decoration-color var(--duration-fast) var(--ease-standard);
+  }
+
+  .media-credit-badge-link:hover {
+    background-color: rgb(38 27 20 / 0.88);
+    text-decoration-color: var(--color-ink-inverse);
+  }
+
+  /* PhotoPicker trigger layout: CSS grid stack preserves exact button width when toggling busy state. */
+  .rantang-photo-label-stack {
+    display: inline-grid;
+    place-items: center;
+  }
+
+  .rantang-photo-label-layer {
+    grid-area: 1 / 1;
+  }
+}
+
+@layer utilities {
+  /* CheckItem: propagate dual focus-visible halo at utility priority so it beats shadow-* */
+  .rantang-check-input:focus-visible + .rantang-check-box {
+    outline: 2.5px solid var(--color-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--color-surface);
+  }
+
+  /* CheckItem: when strike={false} is checked, soften nested ink utilities to subtle AA ink */
+  .rantang-check-row[data-dimmed="true"] .rantang-check-label :where(.text-ink, .text-ink-muted) {
+    color: var(--color-ink-subtle);
+  }
+
+  /* RecipeMedia credit links: high-contrast dual focus halo over both frosted cards and photos. */
+  .media-credit-caption-link:focus-visible {
+    outline: 2.5px solid var(--color-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--color-surface);
+  }
+
+  .media-credit-badge-link:focus-visible {
+    outline: 2.5px solid var(--color-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 6px var(--color-surface);
+  }
+}
+
+/* Unlayered focus-visible propagation so dual-contrast halo always beats shadow-* utilities. */
+.rantang-photo-input:focus-visible + .rantang-photo-label {
+  outline: 2.5px solid var(--color-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--color-surface);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rantang-card-interactive,
+  .rantang-progress-fill,
+  .rantang-timer-ring-progress,
+  .rantang-check-row,
+  .rantang-check-box,
+  .rantang-check-icon,
+  .rantang-check-label,
+  .rantang-check-meta,
+  .media-recipe-card > img,
+  .media-recipe-card > picture > img,
+  .media-credit-caption-link,
+  .media-credit-badge-link,
+  .rantang-photo-label {
+    transition: none !important;
+  }
+
+  .rantang-card-interactive:hover,
+  .rantang-card-interactive:active,
+  :where(a, button, .rantang-card-interactive):hover .media-recipe-card > img,
+  :where(a, button, .rantang-card-interactive):hover .media-recipe-card > picture > img {
+    transform: none !important;
+  }
+
+  .rantang-timer-dot-running {
+    animation: none !important;
+    opacity: 1;
+  }
+}

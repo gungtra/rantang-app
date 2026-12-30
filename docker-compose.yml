@@ -1,0 +1,21 @@
+services:
+  rantang:
+    build: .
+    image: rantang:latest
+    container_name: rantang
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_PATH: /data/rantang.db
+      PORT: "3030"
+      HOSTNAME: 0.0.0.0
+    ports:
+      # Reachable from every device on the home network: http://<server-ip>:<RANTANG_PORT>
+      - "0.0.0.0:${RANTANG_PORT:-3030}:3030"
+    volumes:
+      - rantang-data:/data
+
+volumes:
+  rantang-data:

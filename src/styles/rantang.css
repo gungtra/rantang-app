@@ -1,0 +1,345 @@
+/*
+ * Rantang Design System Entry Stylesheet
+ *
+ * Imported by src/app/globals.css immediately after @import "tailwindcss";
+ */
+@import "./tokens.css";
+@import "./motion.css";
+@import "./sky.css";
+@import "./components/controls.css";
+@import "./components/display.css";
+@import "./components/motion.css";
+@import "./components/art.css";
+@import "./components/kitchen.css";
+@import "./components/home.css";
+
+@layer base {
+  html {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-body, ui-sans-serif), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: rgb(179 59 22 / 0.14);
+  }
+
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-body, ui-sans-serif), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 1rem;
+    line-height: 1.55;
+    word-spacing: var(--word-spacing-body);
+    /* Establishes a stacking context so fixed AmbientSky (z-index: -1) paints
+       above body's fallback --color-canvas and behind all app content & backdrop-filter. */
+    isolation: isolate;
+  }
+
+  /* UA stylesheets reset word-spacing on form controls; inherit the body compensation. */
+  button,
+  input,
+  select,
+  textarea {
+    word-spacing: inherit;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display, Georgia), Georgia, Cambria, "Times New Roman", serif;
+    color: var(--color-ink);
+    letter-spacing: 0;
+    /* Alegreya's word space is narrow (~0.2em); widen it a little so short headings don't run together. */
+    word-spacing: 0.08em;
+    /* Alegreya defaults to oldstyle figures; counts in headings ("Ada di dapur (7)") read better lining. */
+    font-variant-numeric: lining-nums;
+    text-wrap: balance;
+  }
+
+  code,
+  kbd,
+  pre,
+  samp {
+    word-spacing: normal;
+  }
+
+  h1 {
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  h2 {
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  h3,
+  h4 {
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  ::selection {
+    background-color: var(--color-selection-bg);
+    color: var(--color-selection-ink);
+  }
+
+  /* High-contrast dual focus ring visible on light, warm, and brand-filled backgrounds */
+  :where(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [role="tab"],
+    [role="button"],
+    [role="radio"],
+    [role="checkbox"],
+    [role="switch"],
+    [role="slider"],
+    [tabindex]:not([tabindex="-1"])
+  ):focus-visible {
+    outline: 2.5px solid var(--color-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--color-surface);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
+/* Reusable semantic helper classes */
+@layer utilities {
+  /* Utility-layer focus halo so controls using shadow-* utilities keep the dual-contrast focus ring */
+  .focus-ring:focus-visible {
+    outline: 2.5px solid var(--color-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--color-surface);
+  }
+
+  .font-display,
+  .font-display-soft,
+  .font-heading,
+  .font-serif {
+    font-family: var(--font-display, Georgia), Georgia, Cambria, "Times New Roman", serif;
+    word-spacing: 0.08em;
+    font-variant-numeric: lining-nums;
+  }
+
+  .font-body {
+    font-family: var(--font-body, ui-sans-serif), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    word-spacing: var(--word-spacing-body);
+  }
+
+  .font-mono {
+    word-spacing: normal;
+  }
+
+  /*
+   * Phase-aware text utilities for headings and copy placed directly over AmbientSky.
+   * Controlled by `data-sky="pagi|siang|sore|malam"` on an ancestor (e.g. AppShell root);
+   * fall back to --color-ink / --color-ink-muted / --color-ink-subtle without data-sky.
+   */
+  .text-on-sky {
+    color: var(--color-on-sky);
+  }
+
+  .text-on-sky-muted {
+    color: var(--color-on-sky-muted);
+  }
+
+  .text-on-sky-subtle {
+    color: var(--color-on-sky-subtle);
+  }
+
+  /*
+   * Frosted glass surfaces designed to sit over AmbientSky ("langit dapur") across
+   * all four phases (pagi, siang, sore, malam) while maintaining WCAG AA contrast
+   * (>= 4.5:1 normal text, >= 3:1 large text & UI borders). Placed in @layer utilities
+   * after Tailwind utilities so `<Card className="surface-glass">` overrides opaque fills.
+   * All three glass surfaces share one warm glazed-ceramic material family: matching
+   * border rim, phase-aware espresso shadows, and top/edge ceramic specular bevels.
+   */
+  .surface-glass {
+    background-color: var(--color-surface-glass);
+    color: var(--color-ink);
+    border: 1px solid var(--color-glass-border);
+    box-shadow: var(--shadow-glass);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.15);
+    backdrop-filter: blur(var(--glass-blur)) saturate(1.15);
+  }
+
+  /* Higher-opacity frosted surface for sticky mobile bottom nav, header strips, and action bars. */
+  .surface-glass-strong {
+    background-color: var(--color-surface-glass-strong);
+    color: var(--color-ink);
+    border-color: var(--color-glass-border);
+    box-shadow: var(--shadow-glass-strong);
+    -webkit-backdrop-filter: blur(var(--glass-blur-strong)) saturate(1.15);
+    backdrop-filter: blur(var(--glass-blur-strong)) saturate(1.15);
+  }
+
+  /* Warm linen frosted panel for secondary containers, tablet rail, and desktop sidebar. */
+  .surface-glass-muted {
+    background-color: var(--color-surface-glass-muted);
+    color: var(--color-ink);
+    border-color: var(--color-glass-border);
+    box-shadow: var(--shadow-glass-muted);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.12);
+    backdrop-filter: blur(var(--glass-blur)) saturate(1.12);
+  }
+
+  /* Edge-aware shadows and ceramic bevels so NavBar chrome reads as one family with page cards. */
+  /* The phone nav is a floating dock: it casts its shadow down onto the page like the cards do. */
+  .rantang-nav-bottom.surface-glass-strong {
+    box-shadow: var(--shadow-glass-lift);
+  }
+
+  .rantang-nav-side.surface-glass-muted {
+    box-shadow: var(--shadow-glass-nav-side);
+  }
+
+  /* Interactive frosted cards keep >= 3:1 boundary contrast (WCAG 1.4.11) and specular lift in all four sky phases. */
+  /* Meja Keluarga: cards are borderless paper; the shadow and the card's own heading/link identify it,
+     and hover/focus still draw the terracotta rim. */
+  .rantang-card-interactive.surface-glass,
+  .rantang-card-interactive.surface-glass-strong,
+  .rantang-card-interactive.surface-glass-muted {
+    border-color: transparent;
+  }
+
+  .rantang-card-interactive.surface-glass:hover,
+  .rantang-card-interactive.surface-glass-strong:hover,
+  .rantang-card-interactive.surface-glass-muted:hover {
+    border-color: var(--color-accent);
+    box-shadow: var(--shadow-glass-lift);
+  }
+
+  /*
+   * Quiet solid warm-tinted inner surface for boxes nested inside frosted glass cards
+   * (e.g. recipe detail stat boxes & nutrition box): no backdrop-filter blur and no
+   * heavy double-glass shadow. Works cleanly on bare <div>/<section> or <Card className="surface-inset">
+   * across all four sky phases including malam.
+   */
+  .surface-inset {
+    background-color: var(--color-surface-inset);
+    color: var(--color-ink);
+    border: 1px solid var(--color-inset-border);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .rantang-card-interactive.surface-inset {
+    border-color: transparent;
+  }
+
+  .rantang-card-interactive.surface-inset:hover {
+    border-color: var(--color-accent);
+    box-shadow: var(--shadow-flat);
+  }
+
+  /* Solid ceramic fallback when backdrop-filter is unsupported. */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .surface-glass,
+    .surface-glass-strong {
+      background-color: var(--color-surface);
+      border-color: var(--color-line-strong);
+    }
+
+    .surface-glass-muted {
+      background-color: var(--color-surface-muted);
+      border-color: var(--color-line-strong);
+    }
+  }
+
+  /* Solid ceramic fallback when the user prefers reduced transparency. */
+  @media (prefers-reduced-transparency: reduce) {
+    .surface-glass,
+    .surface-glass-strong {
+      background-color: var(--color-surface);
+      border-color: var(--color-line-strong);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    .surface-glass-muted {
+      background-color: var(--color-surface-muted);
+      border-color: var(--color-line-strong);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  .tabular-rupiah {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+
+  /* Subtle Balinese janur-inspired dotted hairline divider */
+  .divider-janur {
+    height: 1px;
+    border: 0;
+    background-image: repeating-linear-gradient(
+      to right,
+      var(--color-line) 0,
+      var(--color-line) 6px,
+      transparent 6px,
+      transparent 10px
+    );
+  }
+}
+
+/*
+ * Unlayered high-priority focus ring for interactive frosted surfaces:
+ * .surface-glass sets box-shadow: var(--shadow-glass) inside @layer utilities,
+ * which would otherwise override @layer base :focus-visible's white halo.
+ * Keeping this rule unlayered preserves the dual-contrast focus halo over every
+ * sky phase (including malam) on buttons, links, and interactive cards.
+ */
+.surface-glass:focus-visible,
+.surface-glass-strong:focus-visible,
+.surface-glass-muted:focus-visible,
+.surface-inset:focus-visible {
+  outline: 2.5px solid var(--color-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--color-surface);
+}
+
+/* Side panels follow the page only where they fit: on a phone held sideways they scroll along with it. */
+@media (min-width: 768px) and (min-height: 600px) {
+  .sticky-panel,
+  .sticky-tall {
+    position: sticky;
+    top: 1.5rem;
+  }
+  .sticky-panel {
+    max-height: calc(100dvh - 3rem);
+    overflow-y: auto;
+  }
+}
+
+/* A phone held sideways: every destination fits, without the logo ("Hari ini" goes to the same page). */
+@media (max-height: 520px) {
+  .rantang-nav-side {
+    gap: 0;
+    padding-block: 6px;
+  }
+  .rantang-nav-side > a,
+  .rantang-nav-side > hr {
+    display: none;
+  }
+  .rantang-nav-side > ul {
+    gap: 0;
+  }
+  .rantang-nav-side > ul a {
+    row-gap: 0;
+    min-height: 44px;
+    padding-block: 2px;
+  }
+}

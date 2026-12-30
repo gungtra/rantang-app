@@ -1,0 +1,295 @@
+/*
+ * Rantang Design Tokens (Tailwind CSS v4)
+ *
+ * Semantic tokens are declared in @theme so both Tailwind utilities
+ * (bg-canvas, text-ink, rounded-lg, shadow-card, ...) and raw CSS variables
+ * (var(--color-canvas), var(--color-ink), ...) stay in sync and are ready
+ * for a future .dark theme override.
+ *
+ * NOTE: Breakpoints (md = 768px, lg = 1200px) are owned by src/app/globals.css.
+ * Do NOT declare --breakpoint-* tokens here.
+ */
+
+@theme {
+  /* === Surfaces & Borders === */
+  --color-canvas: #fbf7f0;
+  --color-surface: #fffdf9;
+  --color-surface-muted: #f3ebe0;
+  --color-surface-sunken: #e9ddd0;
+  /* Frosted glass surfaces over AmbientSky (WCAG AA >= 4.5:1 text & >= 3:1 UI across pagi/siang/sore/malam;
+     [data-sky="siang"] firms border/warmth for bright sky & bottom fade; [data-sky="malam"] raises fill alpha
+     and warm ceramic ivory bias so cards and nav chrome stay crisp warm ceramic, never muddy grey). */
+  --color-surface-glass: rgb(255 251 243 / 0.92);
+  --color-surface-glass-strong: rgb(255 253 249 / 0.94);
+  --color-surface-glass-muted: rgb(250 244 235 / 0.87);
+  --color-glass-border: transparent;
+  /* Solid warm-tinted inner surface for boxes nested inside glass cards (.surface-inset — no blur/shadow). */
+  --color-surface-inset: #f4ece1;
+  --color-inset-border: transparent;
+  /* Warm ceramic photo stage & high-contrast scrim (>= 6.56:1 with ink-inverse even over bright white plates). */
+  --color-media-backdrop: #f3e8d8;
+  --color-media-scrim: rgb(38 27 20 / 0.72);
+  /* Dividers & decorative borders ONLY (1.42:1 on surface). Never use for inputs, chips, toggles, checkboxes, or interactive control borders. */
+  --color-line: #e3d5c5;
+  /* Interactive control & identifiable card borders (4.13:1 on surface, 3.93:1 on canvas, 3.55:1 on surface-muted, 3.57:1 on surface-glass/malam, 3.27:1 on surface-inset/malam). */
+  --color-line-strong: #8c7868;
+
+  /* === Typography Inks === */
+  --color-ink: #261b14;
+  --color-ink-muted: #5c493d;
+  --color-ink-subtle: #6e5b4f;
+  --color-ink-inverse: #fffdf9;
+  /* Phase-aware inks for text placed directly over AmbientSky (overridden under [data-sky="..."]). */
+  --color-on-sky: #261b14;
+  --color-on-sky-muted: #5c493d;
+  --color-on-sky-subtle: #6e5b4f;
+
+  /* === Brand Primary: Bata Bali Terracotta (5.81:1 on surface, 5.03:1 on surface-glass/malam, 4.60:1 on surface-inset/malam) === */
+  --color-accent: #b33b16;
+  --color-accent-hover: #973010;
+  --color-accent-active: #7d260b;
+  --color-accent-soft: #feeae0;
+  /* Soft *-border tokens are decorative callout tints only (1.54-1.78:1 on surface); never use as the sole border of interactive controls. */
+  --color-accent-border: #efb79c;
+  --color-accent-ink: #8a2b0e;
+
+  /* === Brand Secondary: Daun Pandan Fresh Green (6.47:1 on surface, 5.59:1 on surface-glass/malam, 5.12:1 on surface-inset/malam) === */
+  --color-leaf: #1f6a40;
+  --color-leaf-hover: #185432;
+  --color-leaf-soft: #e1f3e7;
+  --color-leaf-border: #a8d6b7; /* decorative callout tint only */
+  --color-leaf-ink: #164f2f;
+
+  /* === Culinary Gold: Kunyit Turmeric (DECORATIVE ONLY) === */
+  /* Decorative ONLY (2.41:1 on surface) — never use for text, meaningful icons, or UI state. */
+  --color-turmeric: #e09612;
+
+  /* === Semantic Feedback === */
+  --color-success: #1f6a40;
+  --color-success-soft: #e1f3e7;
+  --color-success-border: #a8d6b7; /* decorative callout tint only */
+  --color-success-ink: #164f2f;
+
+  /* Normal text on solid surface/canvas/daytime glass/surface-glass-strong (>= 4.73:1); on surface-glass/malam (4.44:1), surface-glass-muted/malam (4.06:1), and surface-inset/malam (4.07:1) passes >= 3:1 for icons/MacroBar only — use --color-warning-ink (>= 6.38:1) for normal warning text on glass, muted, inset, warning-soft, or sunken surfaces. */
+  --color-warning: #9e5d00;
+  --color-warning-soft: #fef3d6;
+  --color-warning-border: #eac97c; /* decorative callout tint only (1.57:1) */
+  --color-warning-ink: #734400;
+
+  --color-danger: #b8232e;
+  --color-danger-hover: #981b24;
+  --color-danger-soft: #fce8ea;
+  --color-danger-border: #eab3b8; /* decorative callout tint only (1.78:1) */
+  --color-danger-ink: #8e1721;
+
+  --color-info: #255e74;
+  --color-info-soft: #e5f0f4;
+  --color-info-border: #b2d0dc; /* decorative callout tint only (1.60:1) */
+  --color-info-ink: #1a485a;
+
+  --color-neutral-soft: #efe7dc;
+  --color-neutral-ink: #423329;
+
+  /* === Domain Accents (Macro Bar, Focus, Selection, Enamelware) === */
+  --color-macro-protein: #b33b16;
+  /* Toasted kunyit amber: 5.14:1 on surface, 4.89:1 on canvas, 4.42:1 on surface-muted, 3.90:1 on surface-sunken. */
+  --color-macro-carbs: #9e5d00;
+  --color-macro-fat: #1f6a40;
+
+  --color-focus: #1a485a;
+  --color-selection-bg: #fbe0ce;
+  --color-selection-ink: #261b14;
+
+  --color-enamel-clay: #cc4c22;
+  --color-enamel-pandan: #257a4c;
+  --color-enamel-cream: #f5e5c8;
+  --color-enamel-rim: #261b14;
+  --color-brass: #e09612;
+  --color-brass-deep: #9e6307;
+  --color-steam: #c9b8a6;
+
+  /* === Type Scale Extensions (Cook Mode & Editorial Headings) ===
+     Sized for Alegreya, whose x-height is lower than the body face's: headings run ~2px larger. */
+  --text-title-sm: 1.3125rem;
+  --text-title-sm--line-height: 1.3;
+  --text-title-md: 1.5rem;
+  --text-title-md--line-height: 1.25;
+  --text-title-lg: 2rem;
+  --text-title-lg--line-height: 1.2;
+  --text-cook-hero: 2rem;
+  --text-cook-hero--line-height: 1.25;
+  --text-cook-timer: 3rem;
+  --text-cook-timer--line-height: 1.05;
+
+  /* === Radii (Enamel & Ceramic Vessels) === */
+  --radius-xs: 0.375rem;
+  --radius-sm: 0.625rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.5rem;
+  --radius-xl: 1.75rem;
+  --radius-pill: 9999px;
+
+  /* === Elevation (Warm Espresso-Tinted Shadows) === */
+  --shadow-flat: 0 1px 0 rgb(38 27 20 / 0.05);
+  --shadow-card: 0 1px 2px rgb(38 27 20 / 0.06), 0 4px 12px -4px rgb(38 27 20 / 0.06);
+  --shadow-glass: 0 2px 8px -2px rgb(58 36 20 / 0.08), 0 12px 30px -10px rgb(58 36 20 / 0.16), inset 0 1px 0 rgb(255 253 249 / 0.92);
+  --shadow-lift: 0 6px 18px -6px rgb(38 27 20 / 0.14), 0 2px 6px -2px rgb(38 27 20 / 0.06);
+  --shadow-nav: 0 -4px 16px -4px rgb(38 27 20 / 0.08);
+  --shadow-tactile: inset 0 -2px 0 rgb(38 27 20 / 0.16);
+
+  /* === Motion Easings === */
+  --ease-out-warm: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* === Semantic Layout & Recipe Media Sizing === */
+  --spacing-touch: 2.75rem;
+  --spacing-kitchen-touch: 3.25rem;
+  --spacing-bottom-nav: 5rem;
+  --spacing-rail: 5.25rem;
+  --spacing-sidebar: 15.5rem;
+  --spacing-content-max: 75rem;
+  --spacing-media-thumb: 5.5rem;
+  --spacing-media-card-h: 11.5rem;
+  --spacing-media-hero-h: 14rem;
+}
+
+/*
+ * Font families use @theme inline with distinct token names (--font-sans,
+ * --font-serif, --font-heading) that read the next/font CSS variables
+ * (--font-display and --font-body) attached to <html>. Keeping the @theme key
+ * names distinct from --font-display / --font-body prevents Tailwind from
+ * emitting a self-referential :root declaration.
+ * Fallbacks inside var(...) ensure valid rendering even before fonts are wired.
+ */
+@theme inline {
+  --font-sans: var(--font-body, ui-sans-serif), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: var(--font-display, Georgia), Georgia, Cambria, "Times New Roman", serif;
+  --font-heading: var(--font-display, Georgia), Georgia, Cambria, "Times New Roman", serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+}
+
+/* Typography, frosted glass, recipe media & layout CSS custom properties */
+:root {
+  /* Nunito has a natural word space; kept as a token so components can still opt in. */
+  --word-spacing-body: normal;
+
+  --glass-blur: 14px;
+  --glass-blur-strong: 18px;
+  /* Cohesive material-family glass elevation & specular bevel tokens (overridden per sky phase). */
+  --shadow-glass-lift: 0 4px 12px -2px rgb(38 27 20 / 0.13), 0 12px 28px -8px rgb(38 27 20 / 0.18), inset 0 1px 0 rgb(255 253 249 / 0.92);
+  --shadow-glass-strong: 0 2px 6px rgb(38 27 20 / 0.1), 0 10px 24px -8px rgb(38 27 20 / 0.15), inset 0 1px 0 rgb(255 253 249 / 0.9);
+  --shadow-glass-muted: 0 1px 2px rgb(38 27 20 / 0.07), 0 6px 18px -8px rgb(38 27 20 / 0.11), inset 0 1px 0 rgb(255 253 249 / 0.72);
+  --shadow-glass-nav-bottom: 0 -1px 3px rgb(38 27 20 / 0.08), 0 -8px 22px -6px rgb(38 27 20 / 0.13), inset 0 1px 0 rgb(255 253 249 / 0.9);
+  --shadow-glass-nav-side: 1px 0 3px rgb(38 27 20 / 0.07), 6px 0 20px -10px rgb(38 27 20 / 0.12), inset -1px 0 0 rgb(255 253 249 / 0.78);
+
+  --media-card-aspect: 16 / 10;
+  --media-hero-aspect: 16 / 9;
+  --media-thumb-size: 5.5rem;
+  --media-card-min-h: 11.5rem;
+  --media-hero-min-h: 14rem;
+  --media-hero-max-h: 24rem;
+
+  --duration-fast: 140ms;
+  --duration-base: 220ms;
+  --duration-slow: 360ms;
+  --duration-steam: 2200ms;
+
+  --space-touch: 2.75rem;
+  --space-kitchen-touch: 3.25rem;
+  --space-bottom-nav: 5rem;
+  --space-rail: 5.25rem;
+  --space-sidebar: 15.5rem;
+  --space-content-max: 75rem;
+
+  /* Default on-sky text fallback outside a [data-sky="..."] ancestor */
+  --color-on-sky: var(--color-ink);
+  --color-on-sky-muted: var(--color-ink-muted);
+  --color-on-sky-subtle: var(--color-ink-subtle);
+}
+
+/*
+ * Phase-aware on-sky text & glass surface overrides driven by `data-sky` on an ancestor
+ * (e.g. AppShell root or bounded /galeri preview matching AmbientSky's phase).
+ * Every on-sky text colour achieves >= 4.5:1 WCAG AA contrast against BOTH the lightest
+ * and darkest stops (and radial glow peak) of its corresponding sky gradient.
+ */
+[data-sky="pagi"] {
+  --color-on-sky: #261b14;
+  --color-on-sky-muted: #5c493d;
+  --color-on-sky-subtle: #6e5b4f;
+  --color-surface-glass: rgb(255 251 243 / 0.92);
+  --color-surface-glass-strong: rgb(255 253 249 / 0.94);
+  --color-surface-glass-muted: rgb(250 244 235 / 0.87);
+  --color-glass-border: transparent;
+  --color-surface-inset: #f4ece1;
+  --color-inset-border: transparent;
+  --shadow-glass: 0 2px 8px -2px rgb(58 36 20 / 0.08), 0 12px 30px -10px rgb(58 36 20 / 0.16), inset 0 1px 0 rgb(255 253 249 / 0.92);
+  --shadow-glass-lift: 0 4px 12px -2px rgb(38 27 20 / 0.13), 0 12px 28px -8px rgb(38 27 20 / 0.18), inset 0 1px 0 rgb(255 253 249 / 0.92);
+  --shadow-glass-strong: 0 2px 6px rgb(38 27 20 / 0.1), 0 10px 24px -8px rgb(38 27 20 / 0.15), inset 0 1px 0 rgb(255 253 249 / 0.9);
+  --shadow-glass-muted: 0 1px 2px rgb(38 27 20 / 0.07), 0 6px 18px -8px rgb(38 27 20 / 0.11), inset 0 1px 0 rgb(255 253 249 / 0.72);
+  --shadow-glass-nav-bottom: 0 -1px 3px rgb(38 27 20 / 0.08), 0 -8px 22px -6px rgb(38 27 20 / 0.13), inset 0 1px 0 rgb(255 253 249 / 0.9);
+  --shadow-glass-nav-side: 1px 0 3px rgb(38 27 20 / 0.07), 6px 0 20px -10px rgb(38 27 20 / 0.12), inset -1px 0 0 rgb(255 253 249 / 0.78);
+}
+
+[data-sky="siang"] {
+  /* Firmer warm-walnut border & contact shadow keep card edges unmistakable over bright midday sky & #fbf7f0 bottom fade,
+     while warm-biased ceramic fills neutralize cool sky-blue bleed. */
+  --color-on-sky: #261b14;
+  --color-on-sky-muted: #5c493d;
+  --color-on-sky-subtle: #6e5b4f;
+  --color-surface-glass: rgb(255 251 243 / 0.92);
+  --color-surface-glass-strong: rgb(255 252 247 / 0.94);
+  --color-surface-glass-muted: rgb(251 245 236 / 0.89);
+  --color-glass-border: transparent;
+  --color-surface-inset: #f4ece1;
+  --color-inset-border: transparent;
+  --shadow-glass: 0 2px 8px -2px rgb(58 36 20 / 0.08), 0 12px 30px -10px rgb(58 36 20 / 0.16), inset 0 1px 0 rgb(255 253 249 / 0.92);
+  --shadow-glass-lift: 0 4px 12px -2px rgb(38 27 20 / 0.15), 0 12px 28px -8px rgb(38 27 20 / 0.2), inset 0 1px 0 rgb(255 253 249 / 0.94);
+  --shadow-glass-strong: 0 2px 6px rgb(38 27 20 / 0.11), 0 10px 24px -8px rgb(38 27 20 / 0.16), inset 0 1px 0 rgb(255 253 249 / 0.92);
+  --shadow-glass-muted: 0 1px 3px rgb(38 27 20 / 0.08), 0 6px 18px -8px rgb(38 27 20 / 0.12), inset 0 1px 0 rgb(255 253 249 / 0.76);
+  --shadow-glass-nav-bottom: 0 -1px 3px rgb(38 27 20 / 0.09), 0 -8px 22px -6px rgb(38 27 20 / 0.14), inset 0 1px 0 rgb(255 253 249 / 0.92);
+  --shadow-glass-nav-side: 1px 0 3px rgb(38 27 20 / 0.08), 6px 0 20px -8px rgb(38 27 20 / 0.13), inset -1px 0 0 rgb(255 253 249 / 0.8);
+}
+
+[data-sky="sore"] {
+  /* Deeper espresso/cocoa inks keep >= 4.75:1 even over the darkest dusk stop (#c99d96). */
+  --color-on-sky: #261b14;
+  --color-on-sky-muted: #3d2b21;
+  --color-on-sky-subtle: #4b352a;
+  --color-surface-glass: rgb(255 251 243 / 0.92);
+  --color-surface-glass-strong: rgb(255 253 249 / 0.94);
+  --color-surface-glass-muted: rgb(250 244 235 / 0.87);
+  --color-glass-border: transparent;
+  --color-surface-inset: #f4ece1;
+  --color-inset-border: transparent;
+  --shadow-glass: 0 2px 8px -2px rgb(58 36 20 / 0.08), 0 12px 30px -10px rgb(58 36 20 / 0.16), inset 0 1px 0 rgb(255 253 249 / 0.92);
+  --shadow-glass-lift: 0 4px 12px -2px rgb(38 27 20 / 0.13), 0 12px 28px -8px rgb(38 27 20 / 0.18), inset 0 1px 0 rgb(255 253 249 / 0.92);
+  --shadow-glass-strong: 0 2px 6px rgb(38 27 20 / 0.1), 0 10px 24px -8px rgb(38 27 20 / 0.15), inset 0 1px 0 rgb(255 253 249 / 0.9);
+  --shadow-glass-muted: 0 1px 2px rgb(38 27 20 / 0.07), 0 6px 18px -8px rgb(38 27 20 / 0.11), inset 0 1px 0 rgb(255 253 249 / 0.72);
+  --shadow-glass-nav-bottom: 0 -1px 3px rgb(38 27 20 / 0.08), 0 -8px 22px -6px rgb(38 27 20 / 0.13), inset 0 1px 0 rgb(255 253 249 / 0.9);
+  --shadow-glass-nav-side: 1px 0 3px rgb(38 27 20 / 0.07), 6px 0 20px -10px rgb(38 27 20 / 0.12), inset -1px 0 0 rgb(255 253 249 / 0.78);
+}
+
+[data-sky="malam"] {
+  /* Warm ivory/cream inks keep >= 6.35:1 on malam gradient stops (>= 4.58:1 on lamp-glow peak). */
+  --color-on-sky: #fffdf9;
+  --color-on-sky-muted: #f6ece0;
+  --color-on-sky-subtle: #eee1d3;
+  /* Warm ceramic-ivory fills keep their warmth over the dark green sky (#0b1d18) so cards and nav chrome
+     never turn muddy grey, while 89% muted sidebar alpha lets the green evening gradient
+     softly breathe through without a hard opaque seam. Sandstone border stays crisp against both
+     dark sky and scrolling light cards. */
+  --color-surface-glass: rgb(255 251 242 / 0.93);
+  --color-surface-glass-strong: rgb(255 252 244 / 0.96);
+  --color-surface-glass-muted: rgb(255 249 239 / 0.89);
+  --color-glass-border: transparent;
+  --color-surface-inset: #ebe2d3;
+  --color-inset-border: transparent;
+  --shadow-glass: 0 2px 6px rgb(24 14 14 / 0.22), 0 12px 26px -8px rgb(24 14 14 / 0.3), inset 0 1px 0 rgb(255 252 245 / 0.92);
+  --shadow-glass-lift: 0 4px 12px -2px rgb(24 14 14 / 0.26), 0 16px 32px -8px rgb(24 14 14 / 0.34), inset 0 1px 0 rgb(255 253 248 / 0.96);
+  --shadow-glass-strong: 0 2px 8px rgb(24 14 14 / 0.22), 0 12px 28px -8px rgb(24 14 14 / 0.3), inset 0 1px 0 rgb(255 252 245 / 0.94);
+  --shadow-glass-muted: 0 2px 5px rgb(24 14 14 / 0.16), 0 10px 22px -8px rgb(24 14 14 / 0.22), inset 0 1px 0 rgb(255 252 245 / 0.8);
+  --shadow-glass-nav-bottom: 0 -2px 8px -2px rgb(24 14 14 / 0.2), 0 -10px 26px -6px rgb(24 14 14 / 0.26), inset 0 1px 0 rgb(255 252 245 / 0.92);
+  --shadow-glass-nav-side: 1px 0 4px rgb(24 14 14 / 0.18), 10px 0 28px -8px rgb(24 14 14 / 0.28), inset -1px 0 0 rgb(255 252 245 / 0.78);
+}

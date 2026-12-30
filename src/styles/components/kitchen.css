@@ -1,0 +1,515 @@
+/*
+ * KitchenScene Component Styles
+ *
+ * Mobile (< 768px): clean 2-column touch-friendly tool grid.
+ * Tablet & Desktop (>= 768px): cohesive sunlit Indonesian home kitchen scene
+ * with sunlit window cornice, floating upper shelf, ceramic tile backsplash,
+ * sandstone countertop, and lower hearth/cabinet base.
+ *
+ * Reuses .animate-tool-glow from src/styles/motion.css (no duplicated keyframes).
+ * All colours come strictly from semantic tokens in src/styles/tokens.css.
+ */
+
+@layer components {
+  .kitchen-scene {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    color: var(--color-ink);
+  }
+
+  /* Header strip: casual Indonesian prompt + live count pill */
+  .kitchen-scene-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.75rem;
+  }
+
+  .kitchen-scene-prompt {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    font-weight: 500;
+    color: var(--color-ink-muted);
+  }
+
+  .kitchen-scene-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    background-color: var(--color-neutral-soft);
+    color: var(--color-neutral-ink);
+    border: 1px solid var(--color-line);
+  }
+
+  .kitchen-scene-count[data-active="true"] {
+    background-color: var(--color-accent-soft);
+    color: var(--color-accent-ink);
+    border-color: var(--color-accent-border);
+  }
+
+  /* Decorative sunlit wall cornice (shown on tablet/desktop only) */
+  .kitchen-wall-banner {
+    display: none;
+  }
+
+  /* Mobile-first 2-column touch-friendly tool grid */
+  .kitchen-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  /* Decorative shelf / countertop / cabinet ledges (shown on tablet/desktop only) */
+  .kitchen-ledge {
+    display: none;
+  }
+
+  /* Individual equipment button (>= 44x44px touch target, strong >= 3:1 borders) */
+  .kitchen-tool {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    width: 100%;
+    min-width: var(--space-touch, 2.75rem);
+    min-height: 7.25rem;
+    padding: 0.875rem 0.625rem 0.75rem;
+    border-radius: var(--radius-lg);
+    border: 1.5px solid var(--color-line-strong);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    box-shadow: var(--shadow-flat);
+    text-align: center;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--duration-fast) var(--ease-standard),
+      border-color var(--duration-fast) var(--ease-standard),
+      box-shadow var(--duration-fast) var(--ease-standard),
+      transform var(--duration-fast) var(--ease-standard),
+      color var(--duration-fast) var(--ease-standard);
+  }
+
+  .kitchen-tool:hover:not(:disabled) {
+    background-color: var(--color-canvas);
+    border-color: var(--color-accent);
+    box-shadow: var(--shadow-lift);
+    transform: translateY(-2px);
+  }
+
+  .kitchen-tool:active:not(:disabled) {
+    transform: translateY(0) scale(0.985);
+  }
+
+  /* Selected state: never colour alone (2px accent border + warm fill + checkmark badge + bold accent-ink label) */
+  .kitchen-tool[aria-pressed="true"] {
+    background-color: var(--color-accent-soft);
+    border-width: 2px;
+    border-color: var(--color-accent);
+    color: var(--color-accent-ink);
+    box-shadow: var(--shadow-card);
+  }
+
+  .kitchen-tool[aria-pressed="true"]:hover:not(:disabled) {
+    background-color: var(--color-accent-soft);
+    border-color: var(--color-accent-hover);
+    box-shadow: var(--shadow-lift);
+  }
+
+  /* High-contrast dual focus ring placed after hover/selected rules so halo is never overridden */
+  .kitchen-tool:focus-visible,
+  .kitchen-tool[aria-pressed="true"]:focus-visible {
+    outline: 2.5px solid var(--color-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--color-surface);
+    z-index: 2;
+  }
+
+  /* Disabled states preserve WCAG AA text (>= 4.5:1) and border (>= 3:1) contrast without opacity drop */
+  .kitchen-tool:disabled {
+    cursor: not-allowed;
+    background-color: var(--color-surface-muted);
+    border-color: var(--color-line-strong);
+    color: var(--color-ink-subtle);
+    box-shadow: none;
+    transform: none;
+  }
+
+  .kitchen-tool[aria-pressed="true"]:disabled {
+    background-color: var(--color-surface-sunken);
+    border-color: var(--color-ink-muted);
+    color: var(--color-ink-muted);
+  }
+
+  /* Top-right toggle indicator badge (empty ring when off, solid check circle when on) */
+  .kitchen-tool-badge {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.375rem;
+    height: 1.375rem;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid var(--color-line-strong);
+    background-color: var(--color-surface);
+    color: var(--color-ink-inverse);
+    transition:
+      background-color var(--duration-fast) var(--ease-standard),
+      border-color var(--duration-fast) var(--ease-standard),
+      transform var(--duration-fast) var(--ease-spring);
+  }
+
+  .kitchen-tool[aria-pressed="true"] .kitchen-tool-badge {
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-ink-inverse);
+  }
+
+  .kitchen-tool[aria-pressed="true"]:hover:not(:disabled) .kitchen-tool-badge {
+    background-color: var(--color-accent-hover);
+    border-color: var(--color-accent-hover);
+  }
+
+  .kitchen-tool:disabled .kitchen-tool-badge {
+    background-color: var(--color-surface-muted);
+    border-color: var(--color-line-strong);
+  }
+
+  .kitchen-tool[aria-pressed="true"]:disabled .kitchen-tool-badge {
+    background-color: var(--color-ink-muted);
+    border-color: var(--color-ink-muted);
+    color: var(--color-ink-inverse);
+  }
+
+  /* Appliance illustration stage + soft warm light-up halo */
+  .kitchen-tool-art {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 4.5rem;
+    height: 3.6rem;
+    flex-shrink: 0;
+  }
+
+  .kitchen-tool-glow {
+    position: absolute;
+    inset: -0.25rem;
+    border-radius: var(--radius-pill);
+    background: radial-gradient(
+      circle,
+      var(--color-warning-soft) 0%,
+      color-mix(in srgb, var(--color-accent-soft) 65%, transparent) 52%,
+      transparent 74%
+    );
+    opacity: 0;
+    transform: scale(0.84);
+    pointer-events: none;
+    transition:
+      opacity var(--duration-base) var(--ease-out-warm),
+      transform var(--duration-base) var(--ease-out-warm);
+  }
+
+  .kitchen-tool[aria-pressed="true"] .kitchen-tool-glow {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .kitchen-tool:disabled .kitchen-tool-glow {
+    opacity: 0;
+  }
+
+  .kitchen-tool-svg {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .kitchen-tool-label {
+    position: relative;
+    z-index: 1;
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  /* === Tablet & Desktop (>= 768px): Cohesive Illustrated Indonesian Home Kitchen === */
+  @media (min-width: 768px) {
+    .kitchen-scene {
+      padding: 1.25rem 1.375rem 1.375rem;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--color-line);
+      background-color: var(--color-surface-muted);
+      background-image: linear-gradient(
+        to bottom,
+        var(--color-canvas) 0%,
+        var(--color-canvas) 37%,
+        var(--color-surface-muted) 37%,
+        var(--color-surface-muted) 100%
+      );
+      box-shadow: var(--shadow-card);
+      gap: 0.75rem;
+    }
+
+    .kitchen-wall-banner {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0 0.5rem 0.375rem;
+      border-bottom: 1.5px solid var(--color-line);
+      margin-bottom: 0.25rem;
+      pointer-events: none;
+    }
+
+    .kitchen-wall-window-svg {
+      display: block;
+      width: 7.75rem;
+      height: 2.75rem;
+      flex-shrink: 0;
+    }
+
+    .kitchen-wall-ornament {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding-bottom: 0.25rem;
+    }
+
+    .kitchen-wall-diamond {
+      display: block;
+      width: 0.375rem;
+      height: 0.375rem;
+      transform: rotate(45deg);
+      background-color: var(--color-line-strong);
+      opacity: 0.45;
+    }
+
+    .kitchen-wall-spices-svg {
+      display: block;
+      width: 5.25rem;
+      height: 2.25rem;
+      flex-shrink: 0;
+    }
+
+    /* 12-column kitchen elevation grid with explicit row/column placement so DOM
+     * and keyboard Tab order stay fixed (most common appliances first) while the
+     * visual kitchen elevation keeps shelf, countertop, and hearth intact:
+     * Row 1 (shelf):   microwave (1-4), kukusan (5-8), wajan (9-12)
+     * Row 2:           floating shelf ledge
+     * Row 3 (counter): rice_cooker (1-3), blender (4-6), air_fryer (7-9), slow_cooker (10-12)
+     * Row 4:           sandstone countertop ledge
+     * Row 5 (hearth):  kompor (1-4), presto (5-8), oven (9-12)
+     * Row 6:           lower cabinet base trim
+     */
+    .kitchen-grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 0.875rem;
+      row-gap: 0;
+      align-items: stretch;
+    }
+
+    .kitchen-tool[data-equipment="microwave"] {
+      grid-row: 1;
+      grid-column: 1 / span 4;
+    }
+
+    .kitchen-tool[data-equipment="kukusan"] {
+      grid-row: 1;
+      grid-column: 5 / span 4;
+    }
+
+    .kitchen-tool[data-equipment="wajan"] {
+      grid-row: 1;
+      grid-column: 9 / span 4;
+    }
+
+    .kitchen-tool[data-equipment="rice_cooker"] {
+      grid-row: 3;
+      grid-column: 1 / span 3;
+    }
+
+    .kitchen-tool[data-equipment="blender"] {
+      grid-row: 3;
+      grid-column: 4 / span 3;
+    }
+
+    .kitchen-tool[data-equipment="air_fryer"] {
+      grid-row: 3;
+      grid-column: 7 / span 3;
+    }
+
+    .kitchen-tool[data-equipment="slow_cooker"] {
+      grid-row: 3;
+      grid-column: 10 / span 3;
+    }
+
+    .kitchen-tool[data-equipment="kompor"] {
+      grid-row: 5;
+      grid-column: 1 / span 4;
+    }
+
+    .kitchen-tool[data-equipment="presto"] {
+      grid-row: 5;
+      grid-column: 5 / span 4;
+    }
+
+    .kitchen-tool[data-equipment="oven"] {
+      grid-row: 5;
+      grid-column: 9 / span 4;
+    }
+
+    .kitchen-tool {
+      min-height: 8.25rem;
+      padding: 0.875rem 0.625rem 0.75rem;
+      border-radius: var(--radius-lg) var(--radius-lg) var(--radius-sm) var(--radius-sm);
+    }
+
+    .kitchen-tool-art {
+      width: 5.25rem;
+      height: 4.2rem;
+    }
+
+    /* Decorative architectural kitchen ledges */
+    .kitchen-ledge {
+      display: block;
+      grid-column: 1 / -1;
+      pointer-events: none;
+    }
+
+    /* Upper wooden floating shelf plank + brackets */
+    .kitchen-ledge--shelf {
+      grid-row: 2;
+      margin: 0.25rem -0.25rem 0.95rem;
+    }
+
+    .kitchen-shelf-plank {
+      height: 0.625rem;
+      border-radius: var(--radius-xs);
+      background-color: var(--color-enamel-cream);
+      border: 1.5px solid var(--color-line-strong);
+      box-shadow: var(--shadow-flat);
+    }
+
+    .kitchen-shelf-brackets {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 3rem;
+    }
+
+    .kitchen-shelf-bracket {
+      width: 0.875rem;
+      height: 0.5rem;
+      background-color: var(--color-surface-sunken);
+      border: 1.5px solid var(--color-line-strong);
+      border-top: 0;
+      border-radius: 0 0 var(--radius-xs) var(--radius-xs);
+    }
+
+    /* Ceramic backsplash + sandstone countertop slab */
+    .kitchen-ledge--counter {
+      grid-row: 4;
+      margin: 0.25rem -0.375rem 0.95rem;
+    }
+
+    .kitchen-counter-bevel {
+      height: 0.4375rem;
+      border-radius: var(--radius-xs);
+      background-color: var(--color-surface);
+      border: 1.5px solid var(--color-line-strong);
+    }
+
+    .kitchen-counter-apron {
+      height: 0.5625rem;
+      margin: 0 0.375rem;
+      background-color: var(--color-surface-sunken);
+      border: 1.5px solid var(--color-line-strong);
+      border-top: 0;
+      border-radius: 0 0 var(--radius-xs) var(--radius-xs);
+    }
+
+    /* Lower kitchen cabinet trim plinth */
+    .kitchen-ledge--cabinet {
+      grid-row: 6;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin: 0.25rem -0.25rem 0;
+      height: 1rem;
+      border-radius: var(--radius-xs);
+      background-color: var(--color-enamel-cream);
+      border: 1.5px solid var(--color-line-strong);
+      overflow: hidden;
+    }
+
+    .kitchen-cabinet-door {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-right: 1px solid var(--color-line);
+    }
+
+    .kitchen-cabinet-door:last-child {
+      border-right: 0;
+    }
+
+    .kitchen-cabinet-pull {
+      width: 1.75rem;
+      height: 0.25rem;
+      border-radius: var(--radius-pill);
+      background-color: var(--color-brass-deep);
+      opacity: 0.55;
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .kitchen-scene {
+      padding: 1.5rem 1.75rem 1.625rem;
+    }
+
+    .kitchen-grid {
+      column-gap: 1.125rem;
+    }
+
+    .kitchen-tool {
+      min-height: 8.75rem;
+      padding: 1rem 0.875rem 0.875rem;
+    }
+
+    .kitchen-tool-art {
+      width: 5.75rem;
+      height: 4.6rem;
+    }
+  }
+}
+
+/* Reduced motion: kept unlayered with !important so instant state transitions always win */
+@media (prefers-reduced-motion: reduce) {
+  .kitchen-tool,
+  .kitchen-tool-badge,
+  .kitchen-tool-glow {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .kitchen-tool:hover:not(:disabled),
+  .kitchen-tool:active:not(:disabled) {
+    transform: none !important;
+  }
+}

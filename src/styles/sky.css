@@ -1,0 +1,699 @@
+/*
+ * Rantang "Langit Dapur" (Ambient Kitchen Sky) Stylesheet
+ *
+ * Pure-CSS animated background following time of day and meal moments
+ * (pagi, siang, sore, malam) in warm "Dapur Hangat" harmony.
+ *
+ * Design & performance contract:
+ * - Mounted once behind the app shell via `.rantang-sky`
+ *   (position: fixed; inset: 0; z-index: -1; pointer-events: none).
+ * - Requires `body { isolation: isolate; }` (set in src/styles/rantang.css)
+ *   so z-index: -1 paints above body's fallback `--color-canvas` background
+ *   and strictly behind app content while remaining visible to `backdrop-filter`.
+ * - Animates and transitions ONLY `transform` and `opacity` (zero JS loops,
+ *   zero SVG/CSS blur filters on moving layers) to stay GPU-light on mid-range
+ *   Android phones.
+ * - Cross-fades smoothly between phases over ~2s using four stacked gradient
+ *   layers transitioning opacity.
+ * - Supports pausing all animations via `data-paused="true"` (`paused` prop).
+ * - Under `prefers-reduced-motion: reduce`, renders a still gradient with zero
+ *   animations and zero phase transition drift.
+ */
+
+:root {
+  /* Phase cross-fade duration */
+  --sky-fade: 2s;
+
+  /* Pagi (breakfast): warm Balinese dawn */
+  --sky-pagi-top: #f6d7be;
+  --sky-pagi-mid: #fbebd5;
+  --sky-pagi-bottom: #fbf7f0;
+
+  /* Siang (lunch): bright, soft warm day */
+  --sky-siang-top: #c7e1ec;
+  --sky-siang-mid: #e7f1ee;
+  --sky-siang-bottom: #fbf7f0;
+
+  /* Sore (afternoon snack): warm golden-terracotta dusk */
+  --sky-sore-top: #c99d96;
+  --sky-sore-mid: #ecc29c;
+  --sky-sore-bottom: #f8e8d6;
+
+  /* Malam (dinner): deep leaf-green night, the same green as the front page */
+  --sky-malam-top: #0b1d18;
+  --sky-malam-mid: #10291f;
+  --sky-malam-bottom: #173a2e;
+
+  /* Atmospheric element colors */
+  --sky-sun-core: #f4ba49;
+  --sky-sun-ray: #f5be4f;
+  --sky-sun-halo: #fbe3a1;
+  --sky-sun-glint: #fff6dc;
+  --sky-moon-fill: #fde6ad;
+  --sky-moon-halo: #fdeac0;
+  --sky-cloud-fill: #fffdf9;
+  --sky-cloud-rgb: 255 253 249;
+  --sky-star-core: #fff7e2;
+  --sky-steam-stroke: #fff8ec;
+}
+
+/* Keyframes strictly animate transform and opacity only. */
+@keyframes rantang-sky-sun-turn {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes rantang-sky-cloud-drift {
+  from {
+    transform: translate3d(-16px, 0, 0);
+  }
+  to {
+    transform: translate3d(24px, 0, 0);
+  }
+}
+
+@keyframes rantang-sky-steam-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.95);
+  }
+  28% {
+    opacity: var(--sky-steam-peak, 0.22);
+  }
+  72% {
+    opacity: calc(var(--sky-steam-peak, 0.22) * 0.65);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(10px, -42px, 0) scale(1.06);
+  }
+}
+
+@keyframes rantang-sky-twinkle {
+  0%,
+  100% {
+    opacity: 0.22;
+    transform: scale(var(--sky-s, 1));
+  }
+  50% {
+    opacity: 0.62;
+    transform: scale(calc(var(--sky-s, 1) * 1.12));
+  }
+}
+
+@keyframes rantang-sky-shooting {
+  0%,
+  86%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(148deg);
+  }
+  88.5% {
+    opacity: 0.52;
+  }
+  95% {
+    opacity: 0;
+    transform: translate3d(-170px, 105px, 0) rotate(148deg);
+  }
+}
+
+@layer components {
+  /* Fixed ambient backdrop behind the app shell; scoped in @layer components so
+     utility overrides (e.g. `absolute z-0` in /galeri previews) work cleanly.
+     Size containment lets celestial placement adapt cleanly to both full-viewport
+     screens and bounded /galeri preview frames. */
+  .rantang-sky {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    user-select: none;
+    isolation: isolate;
+    container-type: size;
+    container-name: rantang-sky;
+    background-color: var(--color-canvas, #fbf7f0);
+  }
+
+  /* Four stacked sky gradient layers so phase transitions genuinely cross-fade. */
+  .rantang-sky-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    opacity: 0;
+    transition: opacity var(--sky-fade) ease;
+  }
+
+  .rantang-sky-layer--pagi {
+    background-image:
+      radial-gradient(
+        circle at 86% 38%,
+        rgb(255 224 162 / 0.42),
+        rgb(255 224 162 / 0) 54%
+      ),
+      linear-gradient(
+        180deg,
+        var(--sky-pagi-top) 0%,
+        var(--sky-pagi-mid) 54%,
+        var(--sky-pagi-bottom) 100%
+      );
+  }
+
+  .rantang-sky-layer--siang {
+    background-image:
+      radial-gradient(
+        circle at 84% 34%,
+        rgb(255 242 204 / 0.48),
+        rgb(255 242 204 / 0) 52%
+      ),
+      linear-gradient(
+        180deg,
+        var(--sky-siang-top) 0%,
+        var(--sky-siang-mid) 56%,
+        var(--sky-siang-bottom) 100%
+      );
+  }
+
+  .rantang-sky-layer--sore {
+    background-image:
+      radial-gradient(
+        circle at 86% 42%,
+        rgb(245 180 116 / 0.42),
+        rgb(245 180 116 / 0) 56%
+      ),
+      linear-gradient(
+        180deg,
+        var(--sky-sore-top) 0%,
+        var(--sky-sore-mid) 52%,
+        var(--sky-sore-bottom) 100%
+      );
+  }
+
+  .rantang-sky-layer--malam {
+    background-image:
+      radial-gradient(
+        ellipse 92% 54% at 50% 100%,
+        rgb(242 172 90 / 0.16),
+        rgb(242 172 90 / 0.06) 44%,
+        rgb(242 172 90 / 0) 72%
+      ),
+      linear-gradient(
+        180deg,
+        var(--sky-malam-top) 0%,
+        var(--sky-malam-mid) 56%,
+        var(--sky-malam-bottom) 100%
+      );
+  }
+
+  .rantang-sky[data-phase="pagi"] .rantang-sky-layer--pagi,
+  .rantang-sky[data-phase="siang"] .rantang-sky-layer--siang,
+  .rantang-sky[data-phase="sore"] .rantang-sky-layer--sore,
+  .rantang-sky[data-phase="malam"] .rantang-sky-layer--malam {
+    opacity: 1;
+  }
+
+  /* Slowly turning sun (visible in pagi, siang, sore).
+     Positioned strictly below the ~140px page header band at every viewport
+     (and above mobile /resep filter labels) so on-sky titles, subtitles,
+     counters, and header buttons never collide with the solar disc or halo. */
+  .rantang-sky-sun {
+    position: absolute;
+    z-index: 1;
+    top: 10.25rem;
+    right: 1.5rem;
+    width: 54px;
+    height: auto;
+    --sky-sun-pagi-y: 4px;
+    --sky-sun-sore-y: 8px;
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.92);
+    transition:
+      opacity var(--sky-fade) ease,
+      transform var(--sky-fade) ease;
+  }
+
+  .rantang-sky[data-phase="pagi"] .rantang-sky-sun {
+    opacity: 0.84;
+    transform: translate3d(0, var(--sky-sun-pagi-y), 0) scale(0.96);
+  }
+
+  .rantang-sky[data-phase="siang"] .rantang-sky-sun {
+    opacity: 0.92;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  .rantang-sky[data-phase="sore"] .rantang-sky-sun {
+    opacity: 0.78;
+    transform: translate3d(0, var(--sky-sun-sore-y), 0) scale(1.04);
+  }
+
+  .rantang-sky-sun-rays {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: rantang-sky-sun-turn 90s linear infinite;
+  }
+
+  /* Pause hidden sun rotation during malam to save mobile GPU work. */
+  .rantang-sky[data-phase="malam"] .rantang-sky-sun-rays {
+    animation-play-state: paused;
+  }
+
+  /* Calm warm crescent moon (visible in malam), clear of the ~140px header band. */
+  .rantang-sky-moon {
+    position: absolute;
+    z-index: 1;
+    top: 10.25rem;
+    right: 1.5rem;
+    width: 46px;
+    height: auto;
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scale(0.94);
+    transition:
+      opacity var(--sky-fade) ease,
+      transform var(--sky-fade) ease;
+  }
+
+  .rantang-sky[data-phase="malam"] .rantang-sky-moon {
+    opacity: 0.86;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  /* Soft twinkling starfield + occasional gentle shooting star (malam only).
+     On phones (< 768px), clears the title/subtitle band (0..108px) completely and
+     caps opacity across the /resep filter zone (<= 500px) so every pixel stays >= 4.5:1. */
+  .rantang-sky-stars {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    opacity: 0;
+    -webkit-mask-image: linear-gradient(
+      180deg,
+      rgb(0 0 0 / 0) 0%,
+      rgb(0 0 0 / 0) 108px,
+      rgb(0 0 0 / 0.34) 136px,
+      rgb(0 0 0 / 0.34) 500px,
+      rgb(0 0 0 / 0.85) 560px,
+      rgb(0 0 0 / 0.85) 100%
+    );
+    mask-image: linear-gradient(
+      180deg,
+      rgb(0 0 0 / 0) 0%,
+      rgb(0 0 0 / 0) 108px,
+      rgb(0 0 0 / 0.34) 136px,
+      rgb(0 0 0 / 0.34) 500px,
+      rgb(0 0 0 / 0.85) 560px,
+      rgb(0 0 0 / 0.85) 100%
+    );
+    transition: opacity var(--sky-fade) ease;
+  }
+
+  .rantang-sky[data-phase="malam"] .rantang-sky-stars {
+    opacity: 1;
+  }
+
+  .rantang-sky-star {
+    position: absolute;
+    left: var(--sky-x);
+    top: var(--sky-y);
+    width: 4px;
+    height: 4px;
+    border-radius: 9999px;
+    background: radial-gradient(
+      circle,
+      var(--sky-star-core) 0%,
+      rgb(255 247 226 / 0.42) 45%,
+      rgb(255 247 226 / 0) 100%
+    );
+    opacity: 0.46;
+    transform: scale(var(--sky-s, 1));
+    animation: rantang-sky-twinkle var(--sky-dur, 5.2s) ease-in-out
+      var(--sky-d, 0s) infinite;
+    animation-play-state: paused;
+  }
+
+  .rantang-sky[data-phase="malam"] .rantang-sky-star {
+    animation-play-state: running;
+  }
+
+  .rantang-sky-shooting-star {
+    position: absolute;
+    top: clamp(13rem, 27cqh, 17rem);
+    left: 78%;
+    width: 68px;
+    height: 1.5px;
+    border-radius: 9999px;
+    background: linear-gradient(
+      90deg,
+      rgb(255 247 226 / 0),
+      rgb(255 247 226 / 0.85)
+    );
+    opacity: 0;
+    animation: rantang-sky-shooting 14s linear -4s infinite;
+    animation-play-state: paused;
+  }
+
+  .rantang-sky[data-phase="malam"] .rantang-sky-shooting-star {
+    animation-play-state: running;
+  }
+
+  /* Tablet full-viewport (768px - 1199px): celestials float in the mid-right sky
+     well below headers and /resep counts; stars regain full brightness below 220px
+     (mid-sky stars sit at x >= 50%, clear of left-column filter headings). */
+  @container rantang-sky (min-width: 768px) {
+    .rantang-sky-sun {
+      top: clamp(10rem, 48cqh, 36.5rem);
+      right: clamp(1.25rem, 3.5cqw, 3rem);
+      width: 80px;
+      --sky-sun-pagi-y: 8px;
+      --sky-sun-sore-y: 18px;
+    }
+
+    .rantang-sky-moon {
+      top: clamp(10rem, 48cqh, 36.5rem);
+      right: clamp(1.5rem, 4cqw, 3.25rem);
+      width: 70px;
+    }
+
+    .rantang-sky-stars {
+      -webkit-mask-image: linear-gradient(
+        180deg,
+        rgb(0 0 0 / 0.38) 0%,
+        rgb(0 0 0 / 0.38) 156px,
+        rgb(0 0 0 / 1) 220px,
+        rgb(0 0 0 / 1) 100%
+      );
+      mask-image: linear-gradient(
+        180deg,
+        rgb(0 0 0 / 0.38) 0%,
+        rgb(0 0 0 / 0.38) 156px,
+        rgb(0 0 0 / 1) 220px,
+        rgb(0 0 0 / 1) 100%
+      );
+    }
+  }
+
+  /* Desktop full-viewport (>= 1200px): celestials sit in the open mid-right sky
+     below the right-column CTA / helper card and > 200px below the header band. */
+  @container rantang-sky (min-width: 1200px) {
+    .rantang-sky-sun {
+      top: clamp(10rem, 39cqh, 24rem);
+      right: clamp(2rem, 5cqw, 5rem);
+      width: 96px;
+      --sky-sun-pagi-y: 10px;
+      --sky-sun-sore-y: 20px;
+    }
+
+    .rantang-sky-moon {
+      top: clamp(10rem, 39cqh, 24rem);
+      right: clamp(2.25rem, 5.5cqw, 5.25rem);
+      width: 84px;
+    }
+  }
+
+  /* Bounded showcase frames (e.g. /galeri h-56 / h-64 previews): keep sun, moon,
+     and stars framed cleanly below the preview heading inside the shorter box. */
+  @container rantang-sky (max-height: 340px) {
+    .rantang-sky-sun {
+      top: 3.5rem;
+      right: clamp(1rem, 5cqw, 2.5rem);
+      width: clamp(56px, 28cqh, 76px);
+      --sky-sun-pagi-y: 4px;
+      --sky-sun-sore-y: 8px;
+    }
+
+    .rantang-sky-moon {
+      top: 3.75rem;
+      right: clamp(1rem, 5cqw, 2.5rem);
+      width: clamp(48px, 24cqh, 66px);
+    }
+
+    .rantang-sky-stars {
+      -webkit-mask-image: linear-gradient(
+        180deg,
+        rgb(0 0 0 / 0.38) 0%,
+        rgb(0 0 0 / 0.38) 56px,
+        rgb(0 0 0 / 1) 90px,
+        rgb(0 0 0 / 1) 100%
+      );
+      mask-image: linear-gradient(
+        180deg,
+        rgb(0 0 0 / 0.38) 0%,
+        rgb(0 0 0 / 0.38) 56px,
+        rgb(0 0 0 / 1) 90px,
+        rgb(0 0 0 / 1) 100%
+      );
+    }
+
+    .rantang-sky-shooting-star {
+      top: 28%;
+      left: 74%;
+    }
+  }
+
+  /* Soft, sparse, multi-lobed clouds built from Gaussian-feathered radial gradients
+     so edges fade completely into the sky with zero hard geometric cutouts behind cards. */
+  .rantang-sky-clouds {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    opacity: 0.42;
+    transition: opacity var(--sky-fade) ease;
+  }
+
+  .rantang-sky[data-phase="pagi"] .rantang-sky-clouds {
+    --sky-cloud-rgb: 255 248 238;
+    opacity: 0.42;
+  }
+
+  .rantang-sky[data-phase="siang"] .rantang-sky-clouds {
+    --sky-cloud-rgb: 255 253 249;
+    opacity: 0.48;
+  }
+
+  .rantang-sky[data-phase="sore"] .rantang-sky-clouds {
+    --sky-cloud-rgb: 255 239 224;
+    opacity: 0.34;
+  }
+
+  .rantang-sky[data-phase="malam"] .rantang-sky-clouds {
+    --sky-cloud-rgb: 244 232 224;
+    opacity: 0.06;
+  }
+
+  .rantang-sky-cloud {
+    position: absolute;
+    background-repeat: no-repeat;
+    animation: rantang-sky-cloud-drift 30s ease-in-out infinite alternate;
+  }
+
+  .rantang-sky-cloud--1 {
+    top: 7%;
+    left: 3%;
+    width: clamp(220px, 34vw, 380px);
+    height: clamp(86px, 13vw, 144px);
+    animation-duration: 28s;
+    animation-delay: -6s;
+    background-image:
+      radial-gradient(
+        ellipse 25% 40% at 57% 43%,
+        rgb(var(--sky-cloud-rgb) / 0.62) 0%,
+        rgb(var(--sky-cloud-rgb) / 0.46) 28%,
+        rgb(var(--sky-cloud-rgb) / 0.24) 54%,
+        rgb(var(--sky-cloud-rgb) / 0.08) 76%,
+        rgb(var(--sky-cloud-rgb) / 0) 94%
+      ),
+      radial-gradient(
+        ellipse 23% 36% at 37% 49%,
+        rgb(var(--sky-cloud-rgb) / 0.56) 0%,
+        rgb(var(--sky-cloud-rgb) / 0.4) 30%,
+        rgb(var(--sky-cloud-rgb) / 0.19) 56%,
+        rgb(var(--sky-cloud-rgb) / 0.06) 78%,
+        rgb(var(--sky-cloud-rgb) / 0) 94%
+      ),
+      radial-gradient(
+        ellipse 17% 28% at 24% 58%,
+        rgb(var(--sky-cloud-rgb) / 0.44) 0%,
+        rgb(var(--sky-cloud-rgb) / 0.26) 36%,
+        rgb(var(--sky-cloud-rgb) / 0.09) 64%,
+        rgb(var(--sky-cloud-rgb) / 0) 92%
+      ),
+      radial-gradient(
+        ellipse 20% 30% at 74% 56%,
+        rgb(var(--sky-cloud-rgb) / 0.48) 0%,
+        rgb(var(--sky-cloud-rgb) / 0.28) 36%,
+        rgb(var(--sky-cloud-rgb) / 0.1) 64%,
+        rgb(var(--sky-cloud-rgb) / 0) 92%
+      ),
+      radial-gradient(
+        ellipse 38% 20% at 50% 66%,
+        rgb(var(--sky-cloud-rgb) / 0.5) 0%,
+        rgb(var(--sky-cloud-rgb) / 0.32) 34%,
+        rgb(var(--sky-cloud-rgb) / 0.12) 62%,
+        rgb(var(--sky-cloud-rgb) / 0) 92%
+      ),
+      radial-gradient(
+        ellipse 14% 16% at 16% 67%,
+        rgb(var(--sky-cloud-rgb) / 0.28) 0%,
+        rgb(var(--sky-cloud-rgb) / 0.12) 45%,
+        rgb(var(--sky-cloud-rgb) / 0) 90%
+      ),
+      radial-gradient(
+        ellipse 14% 15% at 84% 65%,
+        rgb(var(--sky-cloud-rgb) / 0.26) 0%,
+        rgb(var(--sky-cloud-rgb) / 0.11) 45%,
+        rgb(var(--sky-cloud-rgb) / 0) 90%
+      );
+  }
+
+  .rantang-sky-cloud--2 {
+    top: 23%;
+    right: 2%;
+    width: clamp(195px, 29vw, 330px);
+    height: clamp(76px, 11.5vw, 126px);
+    animation-duration: 36s;
+    animation-delay: -15s;
+    background-image:
+      radial-gradient(
+        ellipse 24% 39% at 43% 43%,
+        rgb(var(--sky-cloud-rgb) / 0.6) 0%,
+        rgb(var(--sky-cloud-rgb) / 0.44) 28%,
+        rgb(var(--sky-cloud-rgb) / 0.22) 54%,
+        rgb(var(--sky-cloud-rgb) / 0.07) 76%,
+        rgb(var(--sky-cloud-rgb) / 0) 94%
+      ),
+      radial-gradient(
+        ellipse 22% 33% at 64% 50%,
+        rgb(var(--sky-cloud-rgb) / 0.52) 0%,
+        rgb(var(--sky-cloud-rgb) / 0.34) 32%,
+        rgb(var(--sky-cloud-rgb) / 0.14) 58%,
+        rgb(var(--sky-cloud-rgb) / 0) 92%
+      ),
+      radial-gradient(
+        ellipse 18% 26% at 25% 58%,
+        rgb(var(--sky-cloud-rgb) / 0.42) 0%,
+        rgb(var(--sky-cloud-rgb) / 0.22) 38%,
+        rgb(var(--sky-cloud-rgb) / 0.07) 66%,
+        rgb(var(--sky-cloud-rgb) / 0) 92%
+      ),
+      radial-gradient(
+        ellipse 36% 19% at 48% 65%,
+        rgb(var(--sky-cloud-rgb) / 0.46) 0%,
+        rgb(var(--sky-cloud-rgb) / 0.26) 36%,
+        rgb(var(--sky-cloud-rgb) / 0.09) 64%,
+        rgb(var(--sky-cloud-rgb) / 0) 92%
+      ),
+      radial-gradient(
+        ellipse 18% 17% at 79% 62%,
+        rgb(var(--sky-cloud-rgb) / 0.3) 0%,
+        rgb(var(--sky-cloud-rgb) / 0.13) 44%,
+        rgb(var(--sky-cloud-rgb) / 0) 90%
+      ),
+      radial-gradient(
+        ellipse 12% 14% at 14% 66%,
+        rgb(var(--sky-cloud-rgb) / 0.22) 0%,
+        rgb(var(--sky-cloud-rgb) / 0.08) 46%,
+        rgb(var(--sky-cloud-rgb) / 0) 90%
+      );
+  }
+
+  .rantang-sky-cloud--3 {
+    top: 56%;
+    left: 12%;
+    width: clamp(185px, 26vw, 300px);
+    height: clamp(70px, 10vw, 112px);
+    animation-duration: 44s;
+    animation-delay: -23s;
+    background-image:
+      radial-gradient(
+        ellipse 26% 34% at 46% 48%,
+        rgb(var(--sky-cloud-rgb) / 0.44) 0%,
+        rgb(var(--sky-cloud-rgb) / 0.28) 32%,
+        rgb(var(--sky-cloud-rgb) / 0.11) 60%,
+        rgb(var(--sky-cloud-rgb) / 0) 92%
+      ),
+      radial-gradient(
+        ellipse 22% 28% at 67% 54%,
+        rgb(var(--sky-cloud-rgb) / 0.38) 0%,
+        rgb(var(--sky-cloud-rgb) / 0.2) 36%,
+        rgb(var(--sky-cloud-rgb) / 0.06) 64%,
+        rgb(var(--sky-cloud-rgb) / 0) 92%
+      ),
+      radial-gradient(
+        ellipse 18% 24% at 27% 58%,
+        rgb(var(--sky-cloud-rgb) / 0.32) 0%,
+        rgb(var(--sky-cloud-rgb) / 0.15) 40%,
+        rgb(var(--sky-cloud-rgb) / 0) 90%
+      ),
+      radial-gradient(
+        ellipse 39% 16% at 50% 63%,
+        rgb(var(--sky-cloud-rgb) / 0.36) 0%,
+        rgb(var(--sky-cloud-rgb) / 0.18) 38%,
+        rgb(var(--sky-cloud-rgb) / 0.05) 66%,
+        rgb(var(--sky-cloud-rgb) / 0) 92%
+      );
+  }
+
+  /* Subtle warm kitchen steam wisps drifting softly from lower margins. */
+  .rantang-sky-steam-group {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    --sky-steam-peak: 0.22;
+    opacity: 1;
+    transition: opacity var(--sky-fade) ease;
+  }
+
+  .rantang-sky[data-phase="malam"] .rantang-sky-steam-group {
+    opacity: 0.3;
+  }
+
+  .rantang-sky-steam {
+    position: absolute;
+    width: clamp(32px, 6vw, 48px);
+    height: auto;
+    opacity: 0;
+    animation: rantang-sky-steam-rise 15s ease-in-out infinite;
+  }
+
+  .rantang-sky-steam--1 {
+    left: clamp(0.75rem, 4vw, 3rem);
+    bottom: clamp(4.5rem, 12vh, 7.5rem);
+    animation-duration: 14s;
+    animation-delay: -3s;
+  }
+
+  .rantang-sky-steam--2 {
+    right: clamp(1rem, 5vw, 3.5rem);
+    bottom: clamp(5.5rem, 15vh, 9rem);
+    animation-duration: 18s;
+    animation-delay: -10s;
+  }
+
+  /* Explicit pause hook (passed by app when tab is hidden via visibilitychange). */
+  .rantang-sky[data-paused="true"],
+  .rantang-sky[data-paused="true"] *,
+  .rantang-sky[data-paused="true"] *::before,
+  .rantang-sky[data-paused="true"] *::after {
+    animation-play-state: paused !important;
+  }
+}
+
+/* Reduced motion: still gradient with zero animations and zero transition drift. */
+@media (prefers-reduced-motion: reduce) {
+  .rantang-sky,
+  .rantang-sky *,
+  .rantang-sky *::before,
+  .rantang-sky *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .rantang-sky-shooting-star,
+  .rantang-sky-steam {
+    opacity: 0 !important;
+  }
+}

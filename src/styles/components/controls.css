@@ -1,0 +1,329 @@
+/*
+ * Rantang Interactive Controls Stylesheet
+ *
+ * Complex selectors, native range slider styling, focus-ring guarantees,
+ * and reduced-motion safeguards for src/components/ui/ form and control primitives.
+ * Imported by src/styles/rantang.css (@integrator).
+ *
+ * All colours reference semantic tokens (zero hard-coded colour literals).
+ */
+
+@layer components {
+  /*
+   * Horizontal scrolling container for Tabs on compact viewports.
+   * Keeps touch momentum smooth while letting focus outlines breathe.
+   */
+  .rantang-tabs-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong) transparent;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .rantang-tabs-scroll::-webkit-scrollbar {
+    height: 4px;
+  }
+
+  .rantang-tabs-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .rantang-tabs-scroll::-webkit-scrollbar-thumb {
+    background-color: var(--color-line-strong);
+    border-radius: var(--radius-pill);
+  }
+
+  /*
+   * Hide the browser's built-in search cancel button when SearchField renders
+   * its own 44x44 accessible clear button.
+   */
+  .rantang-search-has-clear::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  /*
+   * RupiahSlider: big, thumb-friendly range input with high-contrast bordered track.
+   * Uses --slider-percent (0%..100%) set inline from component state.
+   */
+  .rantang-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    min-height: var(--space-touch);
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+
+  .rantang-slider:disabled {
+    cursor: not-allowed;
+  }
+
+  /* WebKit / Chromium track */
+  .rantang-slider::-webkit-slider-runnable-track {
+    height: 0.75rem;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid var(--color-line-strong);
+    background: linear-gradient(
+      to right,
+      var(--color-accent) 0%,
+      var(--color-accent) var(--slider-percent, 0%),
+      var(--color-surface-sunken) var(--slider-percent, 0%),
+      var(--color-surface-sunken) 100%
+    );
+  }
+
+  .rantang-slider:disabled::-webkit-slider-runnable-track {
+    border-color: var(--color-line-strong);
+    background: linear-gradient(
+      to right,
+      var(--color-ink-subtle) 0%,
+      var(--color-ink-subtle) var(--slider-percent, 0%),
+      var(--color-surface-muted) var(--slider-percent, 0%),
+      var(--color-surface-muted) 100%
+    );
+  }
+
+  /* WebKit / Chromium thumb (36px visible ceramic-enamel knob inside >=44px hit height) */
+  .rantang-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    box-sizing: border-box;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-top: calc((0.75rem - 3px - 2.25rem) / 2);
+    border-radius: var(--radius-pill);
+    border: 3px solid var(--color-accent);
+    background-color: var(--color-surface);
+    background-image: radial-gradient(
+      circle,
+      var(--color-accent) 0 4.5px,
+      var(--color-surface) 5px 100%
+    );
+    box-shadow: var(--shadow-card);
+    transition:
+      transform var(--duration-fast) var(--ease-standard),
+      border-color var(--duration-fast) var(--ease-standard),
+      box-shadow var(--duration-fast) var(--ease-standard);
+  }
+
+  .rantang-slider:not(:disabled):hover::-webkit-slider-thumb {
+    border-color: var(--color-accent-hover);
+    background-image: radial-gradient(
+      circle,
+      var(--color-accent-hover) 0 4.5px,
+      var(--color-surface) 5px 100%
+    );
+    box-shadow: var(--shadow-lift);
+    transform: scale(1.06);
+  }
+
+  .rantang-slider:not(:disabled):active::-webkit-slider-thumb {
+    border-color: var(--color-accent-active);
+    background-image: radial-gradient(
+      circle,
+      var(--color-accent-active) 0 5px,
+      var(--color-surface) 5.5px 100%
+    );
+    transform: scale(1.02);
+  }
+
+  .rantang-slider:disabled::-webkit-slider-thumb {
+    border-color: var(--color-line-strong);
+    background-color: var(--color-surface-sunken);
+    background-image: radial-gradient(
+      circle,
+      var(--color-ink-subtle) 0 4.5px,
+      var(--color-surface-sunken) 5px 100%
+    );
+    box-shadow: none;
+    transform: none;
+  }
+
+  /* Firefox track & progress fill */
+  .rantang-slider::-moz-range-track {
+    box-sizing: border-box;
+    height: 0.75rem;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid var(--color-line-strong);
+    background-color: var(--color-surface-sunken);
+  }
+
+  .rantang-slider::-moz-range-progress {
+    box-sizing: border-box;
+    height: 0.75rem;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid var(--color-accent);
+    background-color: var(--color-accent);
+  }
+
+  .rantang-slider:disabled::-moz-range-track {
+    background-color: var(--color-surface-muted);
+    border-color: var(--color-line-strong);
+  }
+
+  .rantang-slider:disabled::-moz-range-progress {
+    background-color: var(--color-ink-subtle);
+    border-color: var(--color-ink-subtle);
+  }
+
+  /* Firefox thumb */
+  .rantang-slider::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--radius-pill);
+    border: 3px solid var(--color-accent);
+    background-color: var(--color-surface);
+    background-image: radial-gradient(
+      circle,
+      var(--color-accent) 0 4.5px,
+      var(--color-surface) 5px 100%
+    );
+    box-shadow: var(--shadow-card);
+    transition:
+      transform var(--duration-fast) var(--ease-standard),
+      border-color var(--duration-fast) var(--ease-standard),
+      box-shadow var(--duration-fast) var(--ease-standard);
+  }
+
+  .rantang-slider:not(:disabled):hover::-moz-range-thumb {
+    border-color: var(--color-accent-hover);
+    background-image: radial-gradient(
+      circle,
+      var(--color-accent-hover) 0 4.5px,
+      var(--color-surface) 5px 100%
+    );
+    box-shadow: var(--shadow-lift);
+    transform: scale(1.06);
+  }
+
+  .rantang-slider:not(:disabled):active::-moz-range-thumb {
+    border-color: var(--color-accent-active);
+    background-image: radial-gradient(
+      circle,
+      var(--color-accent-active) 0 5px,
+      var(--color-surface) 5.5px 100%
+    );
+    transform: scale(1.02);
+  }
+
+  .rantang-slider:disabled::-moz-range-thumb {
+    border-color: var(--color-line-strong);
+    background-color: var(--color-surface-sunken);
+    background-image: radial-gradient(
+      circle,
+      var(--color-ink-subtle) 0 4.5px,
+      var(--color-surface-sunken) 5px 100%
+    );
+    box-shadow: none;
+    transform: none;
+  }
+  /*
+   * Settings-style Checkbox row transitions.
+   * Distinct from shopping CheckItem: no strike-through when checked.
+   */
+  .rantang-checkbox {
+    transition:
+      background-color var(--duration-fast) var(--ease-standard),
+      color var(--duration-fast) var(--ease-standard);
+  }
+
+  .rantang-checkbox-box {
+    transition:
+      background-color var(--duration-fast) var(--ease-standard),
+      border-color var(--duration-fast) var(--ease-standard),
+      color var(--duration-fast) var(--ease-standard);
+  }
+}
+
+/*
+ * Unlayered high-priority overrides: focus rings, <fieldset disabled> AA fallbacks,
+ * and reduced-motion safeguards must always win over @layer utilities (e.g. shadow-*).
+ */
+.rantang-control:focus-visible {
+  outline: 2.5px solid var(--color-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--color-surface);
+}
+
+/* Checkbox: propagate dual-contrast focus halo from hidden native input to visual box */
+.rantang-checkbox-input:focus-visible + .rantang-checkbox-box {
+  outline: 2.5px solid var(--color-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--color-surface);
+}
+
+.rantang-slider:focus-visible {
+  outline: 2.5px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 0 4px var(--color-surface);
+}
+
+.rantang-slider:focus-visible::-webkit-slider-thumb {
+  border-color: var(--color-focus);
+  background-image: radial-gradient(
+    circle,
+    var(--color-focus) 0 4.5px,
+    var(--color-surface) 5px 100%
+  );
+}
+
+.rantang-slider:focus-visible::-moz-range-thumb {
+  border-color: var(--color-focus);
+  background-image: radial-gradient(
+    circle,
+    var(--color-focus) 0 4.5px,
+    var(--color-surface) 5px 100%
+  );
+}
+
+/*
+ * Ensure buttons disabled via ancestor <fieldset disabled> still meet WCAG AA
+ * contrast while preserving the pressed cue when data-pressed="true" is active.
+ */
+.rantang-btn:disabled:not([data-loading="true"]):not([data-pressed="true"]) {
+  background-color: var(--color-surface-sunken);
+  color: var(--color-ink-subtle);
+  border-color: var(--color-line-strong);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.rantang-btn-ghost:disabled:not([data-loading="true"]):not([data-pressed="true"]) {
+  background-color: transparent;
+  color: var(--color-ink-subtle);
+  border-color: transparent;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.rantang-btn:disabled[data-pressed="true"],
+.rantang-btn-ghost:disabled[data-pressed="true"] {
+  background-color: var(--color-surface-muted);
+  color: var(--color-ink-subtle);
+  border-color: var(--color-ink-subtle);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rantang-checkbox,
+  .rantang-checkbox-box,
+  .rantang-slider::-webkit-slider-thumb,
+  .rantang-slider::-moz-range-thumb {
+    transition: none !important;
+    transform: none !important;
+    animation: none !important;
+  }
+
+  .rantang-slider:not(:disabled):hover::-webkit-slider-thumb,
+  .rantang-slider:not(:disabled):active::-webkit-slider-thumb,
+  .rantang-slider:not(:disabled):hover::-moz-range-thumb,
+  .rantang-slider:not(:disabled):active::-moz-range-thumb {
+    transform: none !important;
+  }
+}

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <title>Rantang</title>
+  <defs>
+    <radialGradient id="rantang-icon-glow" cx="50%" cy="46%" r="50%">
+      <stop offset="0%" stop-color="#FFFDF9" />
+      <stop offset="72%" stop-color="#FBF7F0" />
+      <stop offset="100%" stop-color="#FBF7F0" />
+    </radialGradient>
+  </defs>
+
+  <!-- Full-bleed warm linen canvas background (#FBF7F0) with subtle warm ceramic glow -->
+  <rect width="512" height="512" fill="#FBF7F0" />
+  <rect width="512" height="512" fill="url(#rantang-icon-glow)" />
+
+  <!-- Stacked enamel rantang mark derived from public/logo.svg -->
+  <g transform="translate(256 256) scale(8.6) translate(-24 -23.2)">
+    <ellipse cx="24" cy="43.8" rx="13" ry="1.6" fill="#261B14" fill-opacity="0.12" />
+    <path
+      d="M12 40H10.5C9.4 40 8.5 39.1 8.5 38V14.5C8.5 8.5 14.8 5 24 5C33.2 5 39.5 8.5 39.5 14.5V38C39.5 39.1 38.6 40 37.5 40H36"
+      stroke="#261B14"
+      stroke-width="2.3"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <rect x="18.5" y="3.2" width="11" height="3.6" rx="1.8" fill="#D99216" stroke="#261B14" stroke-width="1.6" />
+    <path
+      d="M12 32.5H36V37.5C36 39.433 34.433 41 32.5 41H15.5C13.567 41 12 39.433 12 37.5V32.5Z"
+      fill="#C7512A"
+      stroke="#261B14"
+      stroke-width="1.9"
+      stroke-linejoin="round"
+    />
+    <rect x="12" y="25" width="24" height="7.5" fill="#F5E5C8" stroke="#261B14" stroke-width="1.9" stroke-linejoin="round" />
+    <path d="M24 26.85L25.85 28.75L24 30.65L22.15 28.75Z" fill="#B8441F" />
+    <circle cx="18.4" cy="28.75" r="1.05" fill="#9E6307" />
+    <circle cx="29.6" cy="28.75" r="1.05" fill="#9E6307" />
+    <rect x="12" y="17.5" width="24" height="7.5" fill="#2E7D50" stroke="#261B14" stroke-width="1.9" stroke-linejoin="round" />
+    <line x1="15.2" y1="19.5" x2="15.2" y2="23" stroke="#FFFDF9" stroke-opacity="0.38" stroke-width="1.5" stroke-linecap="round" />
+    <line x1="15.2" y1="34.5" x2="15.2" y2="38" stroke="#FFFDF9" stroke-opacity="0.38" stroke-width="1.5" stroke-linecap="round" />
+    <path d="M21.5 12.6C21.5 10.7 22.6 9.8 24 9.8C25.4 9.8 26.5 10.7 26.5 12.6Z" fill="#D99216" stroke="#261B14" stroke-width="1.6" stroke-linejoin="round" />
+    <path
+      d="M11.5 17.5C11.5 13.85 14.55 12.2 24 12.2C33.45 12.2 36.5 13.85 36.5 17.5Z"
+      fill="#B8441F"
+      stroke="#261B14"
+      stroke-width="1.9"
+      stroke-linejoin="round"
+    />
+    <path d="M15.2 15.6C16.4 14.35 18.6 13.8 20.8 13.7" stroke="#FFFDF9" stroke-opacity="0.55" stroke-width="1.4" stroke-linecap="round" />
+    <rect x="6.5" y="15.8" width="4" height="3.8" rx="1.3" fill="#D99216" stroke="#261B14" stroke-width="1.5" />
+    <rect x="37.5" y="15.8" width="4" height="3.8" rx="1.3" fill="#D99216" stroke="#261B14" stroke-width="1.5" />
+  </g>
+</svg>

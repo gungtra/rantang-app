@@ -1,0 +1,241 @@
+/*
+ * Rantang Motion Primitives & Keyframes
+ *
+ * CSS-first animations for onboarding steps, tactile chip/card pops,
+ * kitchen tool highlights, shopping checkmarks, dish swap flashes,
+ * and the signature stacked-rantang loader.
+ *
+ * Every animation gracefully collapses under prefers-reduced-motion: reduce.
+ */
+
+/* 1. Onboarding step transitions */
+@keyframes rantang-step-in-forward {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes rantang-step-in-back {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* 2. Chip and card selection pop */
+@keyframes rantang-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.055);
+  }
+  75% {
+    transform: scale(0.985);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* 3. Kitchen appliance tap light-up */
+@keyframes rantang-tool-glow {
+  0% {
+    transform: scale(0.96);
+    filter: drop-shadow(0 0 0 rgb(217 146 22 / 0));
+  }
+  50% {
+    transform: scale(1.04) translateY(-2px);
+    filter: drop-shadow(0 4px 12px rgb(217 146 22 / 0.45));
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    filter: drop-shadow(0 2px 6px rgb(184 68 31 / 0.2));
+  }
+}
+
+/* 4. Shopping item checkmark draw & checkbox settle */
+@keyframes rantang-check-draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes rantang-check-box-pop {
+  0% {
+    transform: scale(0.88);
+  }
+  55% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* 5. Dish swap confirmation flash */
+@keyframes rantang-swap-flash {
+  0% {
+    background-color: var(--color-accent-soft);
+    transform: translateY(-3px);
+  }
+  40% {
+    background-color: var(--color-accent-soft);
+    transform: translateY(0);
+  }
+  100% {
+    background-color: transparent;
+    transform: translateY(0);
+  }
+}
+
+/* 6. Stacked rantang loader (tiers, lid, ambient steam) */
+@keyframes rantang-tier-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.96);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(1.5px) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes rantang-lid-close {
+  0% {
+    opacity: 0;
+    transform: translateY(-14px) rotate(-3deg);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(1px) rotate(0.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+@keyframes rantang-steam-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scaleY(0.85);
+  }
+  35% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px) scaleY(1.08);
+  }
+}
+
+/* 7. Mini rantang compact loading loop */
+@keyframes rantang-mini-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+/* 8. Calm skeleton shimmer */
+@keyframes rantang-shimmer {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+/* Reusable animation helper classes */
+.animate-step-in-forward {
+  animation: rantang-step-in-forward var(--duration-base) var(--ease-out-warm) both;
+}
+
+.animate-step-in-back {
+  animation: rantang-step-in-back var(--duration-base) var(--ease-out-warm) both;
+}
+
+.animate-pop {
+  animation: rantang-pop 240ms var(--ease-spring) both;
+}
+
+.animate-tool-glow {
+  animation: rantang-tool-glow 320ms var(--ease-spring) both;
+}
+
+.animate-check-draw {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+  animation: rantang-check-draw var(--duration-base) var(--ease-out-warm) both;
+}
+
+.animate-check-box-pop {
+  animation: rantang-check-box-pop 200ms var(--ease-spring) both;
+}
+
+.animate-swap-flash {
+  animation: rantang-swap-flash 420ms var(--ease-out-warm) both;
+}
+
+.animate-tier-drop {
+  animation: rantang-tier-drop 320ms var(--ease-spring) both;
+}
+
+.animate-lid-close {
+  animation: rantang-lid-close 340ms var(--ease-spring) both;
+}
+
+.animate-steam-rise {
+  animation: rantang-steam-rise var(--duration-steam) ease-in-out infinite;
+}
+
+.animate-mini-bob {
+  animation: rantang-mini-bob 1200ms ease-in-out infinite;
+}
+
+.animate-rantang-shimmer {
+  animation: rantang-shimmer 1600ms ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-step-in-forward,
+  .animate-step-in-back,
+  .animate-pop,
+  .animate-tool-glow,
+  .animate-check-draw,
+  .animate-check-box-pop,
+  .animate-swap-flash,
+  .animate-tier-drop,
+  .animate-lid-close,
+  .animate-steam-rise,
+  .animate-mini-bob,
+  .animate-rantang-shimmer {
+    animation: none !important;
+  }
+
+  .animate-check-draw {
+    stroke-dashoffset: 0;
+  }
+}
